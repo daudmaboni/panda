@@ -1,0 +1,398 @@
+{
+ "slug": "sumbawanga",
+ "name": "Sumbawanga Mjini",
+ "city": "Sumbawanga",
+ "source": "Ramani ya kubuni kwa demo. Alama, barabara na mipaka vinahitaji kupimwa.",
+ "capsSource": "Gazeti la Serikali 17 Aprili 2026, sehemu D. Lithibitishwe na LATRA kabla ya kutoza.",
+ "origin": {
+  "lat": -7.966,
+  "lng": 31.617
+ },
+ "boundaryKm": [
+  [
+   -3.2,
+   -3.4
+  ],
+  [
+   4.8,
+   -3.4
+  ],
+  [
+   5.2,
+   1.0
+  ],
+  [
+   9.6,
+   5.2
+  ],
+  [
+   9.4,
+   7.8
+  ],
+  [
+   6.8,
+   7.6
+  ],
+  [
+   3.2,
+   3.8
+  ],
+  [
+   -3.2,
+   3.4
+  ]
+ ],
+ "places": [
+  {
+   "node": "MATOLA",
+   "name": "Soko la Matola",
+   "aliases": [
+    "Matola",
+    "Sokoni"
+   ],
+   "pickupHint": "Geti la mbele, nje ya njia ya magari"
+  },
+  {
+   "node": "ZAMANI",
+   "name": "Stendi ya Zamani",
+   "aliases": [
+    "Stendi",
+    "Stendi ya mjini"
+   ],
+   "pickupHint": "Upande wa maduka, nje ya geti"
+  },
+  {
+   "node": "KATUMBA",
+   "name": "Stendi ya Katumba",
+   "aliases": [
+    "Katumba",
+    "Stendi Kuu"
+   ],
+   "pickupHint": "Karibu na lango la kutokea"
+  },
+  {
+   "node": "MAZWI",
+   "name": "Mazwi",
+   "aliases": [
+    "Mazwi kati"
+   ],
+   "pickupHint": null
+  },
+  {
+   "node": "KATANDALA",
+   "name": "Katandala",
+   "aliases": [],
+   "pickupHint": null
+  },
+  {
+   "node": "CHANJI",
+   "name": "Chanji",
+   "aliases": [],
+   "pickupHint": null
+  },
+  {
+   "node": "HOSPITALI",
+   "name": "Hospitali ya mfano",
+   "aliases": [
+    "Hospitali"
+   ],
+   "pickupHint": "Nje ya geti kuu"
+  },
+  {
+   "node": "CHUO",
+   "name": "Chuo cha mfano",
+   "aliases": [
+    "Chuo"
+   ],
+   "pickupHint": "Kwenye kibanda cha mlinzi"
+  }
+ ],
+ "nodesKm": {
+  "MATOLA": [
+   0,
+   0
+  ],
+  "ZAMANI": [
+   0.75,
+   0.3
+  ],
+  "MAZWI": [
+   1.2,
+   -1.75
+  ],
+  "KATANDALA": [
+   -2.0,
+   1.95
+  ],
+  "CHANJI": [
+   3.5,
+   -2.2
+  ],
+  "KATUMBA": [
+   8.2,
+   6.4
+  ],
+  "HOSPITALI": [
+   -0.95,
+   -1.1
+  ],
+  "CHUO": [
+   2.2,
+   1.7
+  ],
+  "J1": [
+   -0.95,
+   0.75
+  ],
+  "J2": [
+   0.9,
+   -0.72
+  ],
+  "J3": [
+   2.1,
+   -0.35
+  ],
+  "J4": [
+   2.35,
+   -1.75
+  ],
+  "J5": [
+   4.0,
+   2.5
+  ],
+  "J6": [
+   6.1,
+   4.9
+  ],
+  "J7": [
+   -1.9,
+   -0.25
+  ],
+  "J8": [
+   0.35,
+   1.35
+  ],
+  "J9": [
+   -1.6,
+   2.6
+  ],
+  "J10": [
+   3.6,
+   0.4
+  ],
+  "J11": [
+   0.2,
+   -2.6
+  ],
+  "J12": [
+   2.9,
+   -3.0
+  ],
+  "J13": [
+   -2.7,
+   0.9
+  ]
+ },
+ "edges": [
+  [
+   "MATOLA",
+   "ZAMANI"
+  ],
+  [
+   "MATOLA",
+   "J1"
+  ],
+  [
+   "J1",
+   "KATANDALA"
+  ],
+  [
+   "MATOLA",
+   "HOSPITALI"
+  ],
+  [
+   "HOSPITALI",
+   "J7"
+  ],
+  [
+   "J7",
+   "J1"
+  ],
+  [
+   "ZAMANI",
+   "J2"
+  ],
+  [
+   "MATOLA",
+   "J2"
+  ],
+  [
+   "J2",
+   "MAZWI"
+  ],
+  [
+   "J2",
+   "J3"
+  ],
+  [
+   "J3",
+   "J4"
+  ],
+  [
+   "MAZWI",
+   "J4"
+  ],
+  [
+   "J4",
+   "CHANJI"
+  ],
+  [
+   "ZAMANI",
+   "J3"
+  ],
+  [
+   "J3",
+   "CHUO"
+  ],
+  [
+   "CHUO",
+   "J5"
+  ],
+  [
+   "J5",
+   "J6"
+  ],
+  [
+   "J6",
+   "KATUMBA"
+  ],
+  [
+   "ZAMANI",
+   "J8"
+  ],
+  [
+   "J8",
+   "J1"
+  ],
+  [
+   "J8",
+   "CHUO"
+  ],
+  [
+   "HOSPITALI",
+   "J11"
+  ],
+  [
+   "J11",
+   "MAZWI"
+  ],
+  [
+   "J8",
+   "J9"
+  ],
+  [
+   "J9",
+   "KATANDALA"
+  ],
+  [
+   "J3",
+   "J10"
+  ],
+  [
+   "J10",
+   "J5"
+  ],
+  [
+   "J10",
+   "CHANJI"
+  ],
+  [
+   "J11",
+   "J12"
+  ],
+  [
+   "J12",
+   "CHANJI"
+  ],
+  [
+   "J7",
+   "J13"
+  ],
+  [
+   "J13",
+   "KATANDALA"
+  ]
+ ],
+ "fareCaps": {
+  "BODA": {
+   "minFare": [
+    1500,
+    2000
+   ],
+   "base": [
+    400,
+    500
+   ],
+   "perKm": [
+    400,
+    500
+   ],
+   "perMin": [
+    90,
+    110
+   ],
+   "commissionBps": [
+    1000,
+    2000
+   ],
+   "levyBps": [
+    50,
+    100
+   ]
+  },
+  "BAJAJI": {
+   "minFare": [
+    3000,
+    4000
+   ],
+   "base": [
+    500,
+    700
+   ],
+   "perKm": [
+    700,
+    900
+   ],
+   "perMin": [
+    90,
+    110
+   ],
+   "commissionBps": [
+    1000,
+    2000
+   ],
+   "levyBps": [
+    50,
+    100
+   ]
+  }
+ },
+ "fareRules": {
+  "BODA": {
+   "minFareTzs": 1500,
+   "baseTzs": 450,
+   "perKmTzs": 450,
+   "perMinTzs": 100,
+   "commissionBps": 1200,
+   "levyBps": 100
+  },
+  "BAJAJI": {
+   "minFareTzs": 3000,
+   "baseTzs": 600,
+   "perKmTzs": 800,
+   "perMinTzs": 100,
+   "commissionBps": 1200,
+   "levyBps": 100
+  }
+ }
+}

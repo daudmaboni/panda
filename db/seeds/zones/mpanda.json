@@ -1,0 +1,157 @@
+{
+ "slug": "mpanda",
+ "name": "Mpanda (mfano)",
+ "city": "Mpanda",
+ "source": "Eneo la kubuni la kuonyesha kwamba mji mpya ni data tu.",
+ "capsSource": "Gazeti la Serikali 17 Aprili 2026, sehemu D. Lithibitishwe na LATRA kabla ya kutoza.",
+ "origin": {
+  "lat": -6.343,
+  "lng": 31.07
+ },
+ "boundaryKm": [
+  [
+   -3,
+   -3
+  ],
+  [
+   3,
+   -3
+  ],
+  [
+   3,
+   3
+  ],
+  [
+   -3,
+   3
+  ]
+ ],
+ "places": [
+  {
+   "node": "A",
+   "name": "Kituo cha mfano A",
+   "aliases": [],
+   "pickupHint": null
+  },
+  {
+   "node": "B",
+   "name": "Kituo cha mfano B",
+   "aliases": [],
+   "pickupHint": null
+  },
+  {
+   "node": "C",
+   "name": "Kituo cha mfano C",
+   "aliases": [],
+   "pickupHint": null
+  }
+ ],
+ "nodesKm": {
+  "A": [
+   0,
+   0
+  ],
+  "B": [
+   1.8,
+   0.6
+  ],
+  "C": [
+   -1.2,
+   1.9
+  ],
+  "K1": [
+   0.9,
+   -0.4
+  ]
+ },
+ "edges": [
+  [
+   "A",
+   "K1"
+  ],
+  [
+   "K1",
+   "B"
+  ],
+  [
+   "A",
+   "C"
+  ],
+  [
+   "B",
+   "C"
+  ]
+ ],
+ "fareCaps": {
+  "BODA": {
+   "minFare": [
+    1500,
+    2000
+   ],
+   "base": [
+    400,
+    500
+   ],
+   "perKm": [
+    400,
+    500
+   ],
+   "perMin": [
+    90,
+    110
+   ],
+   "commissionBps": [
+    1000,
+    2000
+   ],
+   "levyBps": [
+    50,
+    100
+   ]
+  },
+  "BAJAJI": {
+   "minFare": [
+    3000,
+    4000
+   ],
+   "base": [
+    500,
+    700
+   ],
+   "perKm": [
+    700,
+    900
+   ],
+   "perMin": [
+    90,
+    110
+   ],
+   "commissionBps": [
+    1000,
+    2000
+   ],
+   "levyBps": [
+    50,
+    100
+   ]
+  }
+ },
+ "fareRules": {
+  "BODA": {
+   "minFareTzs": 1500,
+   "baseTzs": 450,
+   "perKmTzs": 450,
+   "perMinTzs": 100,
+   "commissionBps": 1200,
+   "levyBps": 100
+  },
+  "BAJAJI": {
+   "minFareTzs": 3000,
+   "baseTzs": 600,
+   "perKmTzs": 800,
+   "perMinTzs": 100,
+   "commissionBps": 1200,
+   "levyBps": 100
+  }
+ }
+}

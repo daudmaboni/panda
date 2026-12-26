@@ -1,0 +1,1 @@
+{ "name": "@ride/ui", "private": true, "version": "0.1.0", "type": "module", "exports": { ".": "./src/index.ts", "./styles.css": "./src/styles.css", "./demo": "./src/demo.tsx" }, "dependencies": { "react": "19.3.1", "react-dom": "19.3.1", "socket.io-client": "4.8.4", "@ride/contracts": "*", "@ride/domain": "*" } }

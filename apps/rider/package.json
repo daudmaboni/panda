@@ -1,0 +1,5 @@
+{
+  "name": "@ride/rider", "private": true, "version": "0.1.0", "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build" },
+  "dependencies": { "@ride/contracts": "*", "@ride/domain": "*", "@ride/ui": "*", "react": "19.3.1", "react-dom": "19.3.1" }
+}
