@@ -8,7 +8,7 @@ Hali ya kazi, matokeo ya majaribio na yaliyobaki: [STATUS.md](STATUS.md).
 
 ## Kuendesha
 
-Unahitaji Node.js 22.12 au zaidi, na Docker Desktop. Bila Docker, PostgreSQL 16 au zaidi yenye PostGIS inatosha.
+Unahitaji Node.js 22.12 au zaidi, na Docker Desktop. Bila Docker, PostgreSQL 16 au zaidi yenye PostGIS inatosha. Kwenye Mac, faili moja ya [Postgres.app](https://postgresapp.com/downloads.html) (takriban MB 113 kwa toleo la 16) ina zote mbili; iweke kwenye Applications.
 
 ```bash
 npm ci

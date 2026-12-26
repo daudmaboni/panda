@@ -6,7 +6,7 @@ import { databaseUrl } from './lib';
 
 /** pg_dump must be at least as new as the server, so an installed server's own tools are preferred. */
 function tool(name: string) {
-  for (const base of ['/usr/lib/postgresql', '/opt/homebrew/opt', '/usr/local/opt']) {
+  for (const base of ['/usr/lib/postgresql', '/opt/homebrew/opt', '/usr/local/opt', '/Applications/Postgres.app/Contents/Versions']) {
     if (!existsSync(base)) continue;
     for (const d of readdirSync(base).filter((x) => /^(postgresql@)?\d+$/.test(x)).sort().reverse()) if (existsSync(join(base, d, 'bin', name))) return join(base, d, 'bin', name);
   }
