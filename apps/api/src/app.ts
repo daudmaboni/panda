@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import express from 'express';
 import helmet from 'helmet';
-import { createFakeProviders, createLiveProviders, type FakeProviders, type Providers } from '@ride/providers';
+import { createFakeProviders, createLiveProviders, createPilotProviders, type FakeProviders, type Providers } from '@ride/providers';
 import { financeCsv } from './admin/finance';
 import type { AppContext } from './core/app-context';
 import type { Config } from './core/config';
@@ -29,6 +29,7 @@ export async function createPlatform(config: Config, env: NodeJS.ProcessEnv, opt
   let fakes: FakeProviders | null = null;
   let providers: Providers;
   if (config.mode === 'demo') providers = fakes = createFakeProviders(graph, config.secret);
+  else if (config.mode === 'pilot') providers = createPilotProviders(graph, config.secret);
   else providers = createLiveProviders(env);
 
   const web = express();
@@ -47,9 +48,9 @@ export async function createPlatform(config: Config, env: NodeJS.ProcessEnv, opt
   web.use(helmet({
     contentSecurityPolicy: {
       useDefaults: true,
-      directives: { 'connect-src': ["'self'", 'ws:', 'wss:'], 'style-src': ["'self'", "'unsafe-inline'"], ...(config.mode === 'demo' ? { 'upgrade-insecure-requests': null } : {}) },
+      directives: { 'connect-src': ["'self'", 'ws:', 'wss:'], 'style-src': ["'self'", "'unsafe-inline'"], ...(config.mode === 'demo' || !config.trustProxy ? { 'upgrade-insecure-requests': null } : {}) },
     },
-    strictTransportSecurity: config.mode === 'production' ? undefined : false,
+    strictTransportSecurity: config.mode === 'demo' ? false : undefined,
   }));
   web.post('/v1/webhooks/payments', express.text({ type: '*/*', limit: '32kb' }), async (req, res) => {
     res.json(await handlePaymentWebhook(context, typeof req.body === 'string' ? req.body : '', req.header('x-signature')));

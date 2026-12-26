@@ -3,7 +3,7 @@ import type { DriverState, Offer, Place, Ride, ZoneMap } from '@ride/contracts';
 import { CANCEL_REASON_SW, DRIVER_CANCEL_REASONS } from '@ride/contracts/labels';
 import { VEHICLE_LABEL_SW, formatKm, formatMinutes, formatTime, formatTzs } from '@ride/domain';
 import {
-  Badge, Button, ChatSheet, ErrorText, Field, HelpSheet, Icon, MapView, Notice, Rows, Select, Sheet, Stars, Stops, VehicleArt, useAction, useApi, useOnline, useResource, useSecondsLeft, useStored, useToast,
+  Badge, Button, ChatSheet, PILOT, ErrorText, Field, HelpSheet, Icon, MapView, Notice, Rows, Select, Sheet, Stars, Stops, VehicleArt, useAction, useApi, useOnline, useResource, useSecondsLeft, useStored, useToast,
 } from '@ride/ui';
 import type { Gps } from './gps';
 import type { Pending } from './pending';
@@ -54,8 +54,8 @@ function Duty({ state: s, gps, onState, onRefresh }: Props) {
       {s.online && !s.offers.length && <div className="empty">{chosen && <VehicleArt kind={chosen.vehicleClass} width={96} />}<h3>Unasubiri ombi</h3><p>Ombi likija litaonekana hapa. Weka app hii wazi, kwani toleo hili la majaribio halifuatilii eneo simu ikifungwa.</p></div>}
       <div className="tiles end">
         <div><small>Safari za leo</small><div className="big">{s.today.trips}</div></div>
-        <div><small>Sehemu yako leo</small><div className="big">{formatTzs(s.today.driverShareTzs)}</div></div>
-        <div><small>Kamisheni unayodaiwa</small><div className="big">{formatTzs(s.today.commissionDebtTzs)}</div></div>
+        {!PILOT && <><div><small>Sehemu yako leo</small><div className="big">{formatTzs(s.today.driverShareTzs)}</div></div>
+        <div><small>Kamisheni unayodaiwa</small><div className="big">{formatTzs(s.today.commissionDebtTzs)}</div></div></>}
       </div>
     </>
   );
@@ -75,8 +75,8 @@ function OfferCard({ offer: o, onRefresh }: { offer: Offer; onRefresh: () => Pro
       <div className="apart"><h2>Ombi jipya</h2><b className="nums" role="timer">Sekunde {left}</b></div>
       <div className="countdown" aria-hidden="true"><i style={{ width: `${Math.min(100, (left / total.current) * 100)}%` }} /></div>
       <Stops from={o.fromArea} to={o.toArea} />
-      <Rows items={[['Kumfuata abiria', `${formatKm(o.pickupMetres)} · ${formatMinutes(o.pickupSeconds)}`], ['Safari', `${formatKm(o.metres)} · ${formatMinutes(o.seconds)}`], ['Abiria', o.seats], ['Malipo', o.paymentMethod === 'CASH' ? 'Taslimu' : 'Pesa kwa simu']]} />
-      <div className="rows total"><div><dt>Nauli</dt><dd>{formatTzs(o.fareTzs)}</dd></div><div><dt>Kamisheni</dt><dd>−{formatTzs(o.commissionTzs)}</dd></div><div><dt>Sehemu yako</dt><dd>{formatTzs(o.driverShareTzs)}</dd></div></div>
+      <Rows items={[['Kumfuata abiria', `${formatKm(o.pickupMetres)} · ${formatMinutes(o.pickupSeconds)}`], ['Safari', `${formatKm(o.metres)} · ${formatMinutes(o.seconds)}`], ['Abiria', o.seats], ['Malipo', PILOT ? 'Bure, usimtoze abiria' : o.paymentMethod === 'CASH' ? 'Taslimu' : 'Pesa kwa simu']]} />
+      {!PILOT && <div className="rows total"><div><dt>Nauli</dt><dd>{formatTzs(o.fareTzs)}</dd></div><div><dt>Kamisheni</dt><dd>−{formatTzs(o.commissionTzs)}</dd></div><div><dt>Sehemu yako</dt><dd>{formatTzs(o.driverShareTzs)}</dd></div></div>}
       <div className="two"><Button kind="secondary" busy={decline.busy} disabled={accept.busy} onClick={() => void decline.run()}>Kataa</Button><Button busy={accept.busy} disabled={left <= 0 || decline.busy} onClick={() => void accept.run()}>{left > 0 ? 'Kubali safari' : 'Muda umeisha'}</Button></div>
     </article>
   );
@@ -91,7 +91,7 @@ function Trip({ ride: r, gps, actions, demoTools, onRefresh }: Props & { ride: R
   const paying = r.state === 'COMPLETED';
   return (
     <>
-      <div className="stack"><div className="apart"><small>{r.code} · Abiria {r.seats}</small><small>{r.paymentMethod === 'CASH' ? 'Taslimu' : 'Pesa kwa simu'}</small></div><h1 aria-live="polite">{TITLE[r.state]}</h1></div>
+      <div className="stack"><div className="apart"><small>{r.code} · Abiria {r.seats}</small><small>{PILOT ? 'Bure, usimtoze abiria' : r.paymentMethod === 'CASH' ? 'Taslimu' : 'Pesa kwa simu'}</small></div><h1 aria-live="polite">{TITLE[r.state]}</h1></div>
       {!paying && <Stops from={r.from.label} to={r.to.label} />}
       {(r.state === 'ACCEPTED' || r.state === 'ARRIVED') && <Notice><b>{r.rider!.name}</b>{r.pickupNote ? <>: “{r.pickupNote}”</> : ' hajaandika maelezo ya ziada.'}</Notice>}
       {!paying && demoTools}
@@ -102,7 +102,7 @@ function Trip({ ride: r, gps, actions, demoTools, onRefresh }: Props & { ride: R
       {r.state === 'IN_PROGRESS' && <><Button busy={actions.busy} why={wait} onClick={() => act('Maliza safari', 'complete')}>Tumefika, maliza safari</Button><Button kind="secondary" disabled={!!wait || actions.busy} onClick={() => setOpen('early')}>Safari inaishia hapa mapema</Button></>}
       {paying && <Cash ride={r} busy={actions.busy} wait={wait} onConfirm={(receivedTzs) => act('Thibitisha taslimu', 'cash-confirm', { receivedTzs })} />}
 
-      {!paying && r.driverShareTzs !== null && <Rows items={[['Nauli', formatTzs(r.estimatedFareTzs)], [`Kamisheni ${(r.commissionBps ?? 0) / 100}%`, formatTzs(r.commissionTzs ?? 0)], ['Sehemu yako', formatTzs(r.driverShareTzs)]]} />}
+      {!PILOT && !paying && r.driverShareTzs !== null && <Rows items={[['Nauli', formatTzs(r.estimatedFareTzs)], [`Kamisheni ${(r.commissionBps ?? 0) / 100}%`, formatTzs(r.commissionTzs ?? 0)], ['Sehemu yako', formatTzs(r.driverShareTzs)]]} />}
       <div className="trio end">
         <button type="button" disabled={paying} onClick={() => setOpen('chat')}><Icon name="chat" />Ujumbe{r.messages.some((m) => !m.mine) ? ` (${r.messages.filter((m) => !m.mine).length})` : ''}</button>
         <button type="button" disabled={r.state === 'IN_PROGRESS' || paying} title={r.state === 'IN_PROGRESS' ? 'Safari iliyoanza haighairiwi' : undefined} onClick={() => setOpen('cancel')}><Icon name="close" />Ghairi</button>
@@ -114,9 +114,9 @@ function Trip({ ride: r, gps, actions, demoTools, onRefresh }: Props & { ride: R
       {open === 'early' && (
         <Sheet title="Kwa nini safari inaishia hapa?" onClose={() => setOpen(null)}>
           <Button onClick={() => { act('Maliza mapema', 'complete', { endReason: 'RIDER_REQUEST' }); setOpen(null); }}>Abiria ameomba kushuka hapa</Button>
-          <p className="muted">Seva itahesabu nauli kwa umbali uliopimwa na GPS.</p>
+          {!PILOT && <p className="muted">Seva itahesabu nauli kwa umbali uliopimwa na GPS.</p>}
           <Button kind="danger" onClick={() => { act('Maliza kwa usalama', 'complete', { endReason: 'SAFETY' }); setOpen(null); }}>Kuna tatizo la usalama au chombo</Button>
-          <p className="muted">Nauli itaamuliwa na mhasibu. Usipokee fedha kwanza.</p>
+          {!PILOT && <p className="muted">Nauli itaamuliwa na mhasibu. Usipokee fedha kwanza.</p>}
         </Sheet>
       )}
     </>
@@ -178,7 +178,7 @@ function Done({ ride, onClose }: { ride: Ride; onClose: () => void }) {
   return (
     <>
       <div className="stack"><small>{r.code}</small><h1>Safari imekamilika</h1></div>
-      {r.fareStatus === 'REVIEW' ? <Notice tone="warn"><b>Nauli inahakikiwa.</b> GPS haikutosha kupima safari au ilikatishwa kwa usalama. Usipokee fedha hadi mhasibu athibitishe.</Notice> : (
+      {p?.status === 'WAIVED' ? <Notice tone="good"><b>Safari ya jaribio ni bure.</b> Usipokee pesa kwa abiria.</Notice> : r.fareStatus === 'REVIEW' ? <Notice tone="warn"><b>Nauli inahakikiwa.</b> GPS haikutosha kupima safari au ilikatishwa kwa usalama. Usipokee fedha hadi mhasibu athibitishe.</Notice> : (
         <><div className="apart"><span className="big">{formatTzs(r.finalFareTzs ?? 0)}</span>{p && <Badge tone={p.status === 'PAID' ? 'good' : p.status === 'DISPUTED' ? 'bad' : 'warn'}>{p.status === 'PAID' ? 'Imelipwa' : p.status === 'DISPUTED' ? 'Inachunguzwa' : p.method === 'MOBILE' ? 'Inasubiri malipo ya simu' : 'Inasubiri'}</Badge>}</div>
           <Rows items={[['Kamisheni', formatTzs(r.commissionTzs ?? 0)], ['Sehemu yako', formatTzs(r.driverShareTzs ?? 0)]]} /></>
       )}

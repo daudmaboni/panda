@@ -24,6 +24,23 @@ function useDemoPosition(userId: string, places: Place[] | undefined) {
   return { at: at ?? start, setAt, storeKey };
 }
 
+/** A web page loses GPS when the screen goes dark, so the screen stays on while the driver is on duty. */
+function useScreenOn(active: boolean) {
+  useEffect(() => {
+    if (!active || !('wakeLock' in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    let stop = false;
+    // The browser drops the lock whenever another app comes to the front, so it is asked for again on return.
+    const hold = () => {
+      if (document.visibilityState !== 'visible') return;
+      void navigator.wakeLock.request('screen').then((l) => { if (stop) void l.release(); else lock = l; }).catch(() => { /* low battery: the driver keeps the screen on by hand */ });
+    };
+    hold();
+    document.addEventListener('visibilitychange', hold);
+    return () => { stop = true; document.removeEventListener('visibilitychange', hold); void lock?.release(); };
+  }, [active]);
+}
+
 export function DriverApp({ session }: { session: Signed }) {
   const api = useApi();
   const toast = useToast();
@@ -43,8 +60,10 @@ export function DriverApp({ session }: { session: Signed }) {
   const live = !!s?.ride && ['ACCEPTED', 'ARRIVED', 'IN_PROGRESS'].includes(s.ride.state);
   const gps = useGps(me, locate, !!s?.online || live, live ? 5000 : 12_000);
 
+  useScreenOn(!!s?.online || live);
+
   const [finished, setFinished] = useState<Ride | null>(null);
-  const actions = usePending(me, gps.flush, {
+  const actions = usePending(me, gps, {
     ride: (r) => { if (r.state === 'COMPLETED') setFinished(r); void state.refresh(); },
     refused: (e) => { toast(e.message, { bad: true }); void state.refresh(); },
   });

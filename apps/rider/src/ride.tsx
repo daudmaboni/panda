@@ -3,7 +3,7 @@ import type { Place, Ride, ZoneMap } from '@ride/contracts';
 import { CANCEL_REASON_SW, RIDER_CANCEL_REASONS } from '@ride/contracts/labels';
 import { VEHICLE_LABEL_SW, formatKm, formatMinutes, formatTime, formatTzs, isTerminal, type RideState } from '@ride/domain';
 import {
-  Avatar, Button, ChatSheet, CopyButton, ErrorText, HelpSheet, Icon, MapView, Notice, Rows, Sheet, Stops, VehicleArt, useAction, useApi, useOnline, useSecondsLeft,
+  Avatar, Button, ChatSheet, CopyButton, ErrorText, HelpSheet, Icon, MapView, Notice, Rows, Sheet, Stops, VehicleArt, useAction, useApi, useOnline, useSecondsLeft, PILOT,
 } from '@ride/ui';
 import { RideEnd } from './ride-end';
 
@@ -26,7 +26,7 @@ export function RideView({ ride, map, places, onRide, onRefresh, onClose }: Prop
         {isTerminal(ride.state) ? <RideEnd ride={ride} onRide={onRide} onRefresh={onRefresh} onClose={onClose} onHelp={() => setOpen('help')} /> : (
           <>
             <div className="stack">
-              <div className="apart"><small>{ride.code} · {VEHICLE_LABEL_SW[ride.vehicleClass]}</small><small>{ride.paymentMethod === 'CASH' ? 'Taslimu' : 'Pesa kwa simu'} · {formatTzs(ride.estimatedFareTzs)}</small></div>
+              <div className="apart"><small>{ride.code} · {VEHICLE_LABEL_SW[ride.vehicleClass]}</small><small>{PILOT ? 'Bure, ni jaribio' : <>{ride.paymentMethod === 'CASH' ? 'Taslimu' : 'Pesa kwa simu'} · {formatTzs(ride.estimatedFareTzs)}</>}</small></div>
               <h1 aria-live="polite">{TITLE[ride.state]}</h1>
               <div className="steps" aria-hidden="true">{ORDER.map((s, i) => <i key={s} className={i < step ? 'past' : i === step ? 'now' : ''} />)}</div>
             </div>

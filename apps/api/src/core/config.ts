@@ -1,7 +1,7 @@
 import brand from '../../../../config/brand.json' with { type: 'json' };
 
 export interface Config {
-  mode: 'demo' | 'production';
+  mode: 'demo' | 'pilot' | 'production';
   port: number;
   host: string;
   databaseUrl: string;
@@ -36,10 +36,10 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     return v;
   };
   const mode = need('APP_MODE');
-  if (mode && mode !== 'demo' && mode !== 'production') problems.push('APP_MODE must be "demo" or "production"');
+  if (mode && !['demo', 'pilot', 'production'].includes(mode)) problems.push('APP_MODE must be "demo", "pilot" or "production"');
   const secret = need('APP_SECRET');
   if (secret && secret.length < 32) problems.push('APP_SECRET must have at least 32 characters');
-  if (mode === 'production' && secret.startsWith('demo-')) problems.push('APP_SECRET still holds the demo value');
+  if (mode !== 'demo' && secret.startsWith('demo-')) problems.push('APP_SECRET still holds the demo value');
   const config: Config = {
     mode: mode as Config['mode'],
     port: num('PORT', 4000),

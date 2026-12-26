@@ -7,7 +7,7 @@ import type { Desk } from './app';
 import { REVIEW_REASON_SW, ReasonSheet, STATE_OPTIONS, StateBadge, useDesk, type Ask, Table } from './shared';
 
 const GPS = { FRESH: ['good', 'GPS hai'], STALE: ['bad', 'GPS imechelewa'], NONE: ['bad', 'Hakuna GPS'] } as const;
-const PAY: Record<string, string> = { PENDING: 'Inasubiri', PAID: 'Imelipwa', DISPUTED: 'Inachunguzwa' };
+const PAY: Record<string, string> = { PENDING: 'Inasubiri', PAID: 'Imelipwa', DISPUTED: 'Inachunguzwa', WAIVED: 'Bure, jaribio' };
 const secondsTime = (iso: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Dar_es_Salaam', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(iso));
 
 export function RidesPage({ desk, id }: { desk: Desk; id?: string }) {
@@ -107,7 +107,7 @@ function RideDetail({ desk, id }: { desk: Desk; id: string }) {
               ]} /></section>
               <section className="card"><h2>Fedha</h2><Rows items={[
                 ['Makadirio', `${formatTzs(r.estimatedFareTzs)}, kanuni toleo ${r.ruleVersion}`], ['Nauli ya mwisho', r.finalFareTzs === null ? (r.fareStatus === 'REVIEW' ? 'Inahakikiwa' : 'Bado') : formatTzs(r.finalFareTzs)], [`Kamisheni ${r.commissionBps / 100}%`, r.commissionTzs === null ? 'Bado' : formatTzs(r.commissionTzs)],
-                r.payment && ['Malipo', `${r.payment.method === 'CASH' ? 'Taslimu' : 'Simu'} · ${PAY[r.payment.status]}`], r.reviewReason && ['Inakaguliwa kwa', REVIEW_REASON_SW[r.reviewReason] ?? r.reviewReason], r.state === 'COMPLETED' && ['Taarifa kwa LATRA', r.reportedToRegulator ? 'Imetumwa kwenye mfano' : 'Bado haijatumwa'],
+                r.payment && ['Malipo', `${r.payment.method === 'CASH' ? 'Taslimu' : 'Simu'} · ${PAY[r.payment.status]}`], r.reviewReason && ['Inakaguliwa kwa', REVIEW_REASON_SW[r.reviewReason] ?? r.reviewReason], r.state === 'COMPLETED' && r.payment?.status !== 'WAIVED' && ['Taarifa kwa LATRA', r.reportedToRegulator ? 'Imetumwa kwenye mfano' : 'Bado haijatumwa'],
               ]} />
                 {r.ledger.length > 0 && <details><summary>Leja</summary><Table label="Leja ya safari"><thead><tr><th>Akaunti</th><th className="n">Debiti</th><th className="n">Krediti</th></tr></thead><tbody>{r.ledger.map((l, i) => <tr key={i}><td>{LEDGER_ACCOUNT_SW[l.account] ?? l.account}<br /><small>{LEDGER_KIND[l.kind] ?? l.kind}</small></td><td className="n">{l.debit ? formatTzs(l.debit) : ''}</td><td className="n">{l.credit ? formatTzs(l.credit) : ''}</td></tr>)}</tbody></Table></details>}
               </section>

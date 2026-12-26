@@ -10,14 +10,15 @@ Yaliendeshwa kwenye Linux, Node 22, PostgreSQL 16 na Chromium.
 |---|---|
 | `npm run typecheck` | Safi |
 | `npm run test:unit` | 53 kati ya 53 yamepita |
-| `npm run test:integration` | 58 kati ya 58 yamepita, PostgreSQL halisi |
-| `npm run test:e2e` | 11 kati ya 11 yamepita, yakiwa yamegawanywa kwa faili tatu sambamba |
+| `npm run test:integration` | 70 kati ya 70 yamepita, PostgreSQL halisi |
+| `npm run test:e2e` | 12 kati ya 12 yamepita, ikiwemo safari nzima ya toleo la jaribio kwa ramani halisi na GPS ya kivinjari |
 | `npm run build` | Imefaulu, na hakuna zana za demo ndani yake |
 | `npm run demo -- --reset` | Imeanza kutoka kwenye nakala mpya ya repo baada ya `npm ci` |
 | `npm run db:backup-check` | Nakala imerejeshwa na leja, malipo, safari na kumbukumbu vinalingana |
 | Production bila siri, au na siri bila adapter | Seva inakataa kuanza |
+| `npm run build:pilot` | Imefaulu, na hakuna zana za demo ndani yake |
 
-Majaribio yote pia yalipita kwenye GitHub Actions, kwa PostgreSQL ya Docker.
+Toleo la kabla ya jaribio la faragha pia lilipita kwenye GitHub Actions, kwa PostgreSQL ya Docker.
 
 Jaribio la skrini za admin lilishindwa mara moja bila sababu kurekodiwa. Baada ya hapo lilipita mara 20 mfululizo. Likijirudia, chunguza `test-results/`.
 
@@ -37,11 +38,12 @@ Haijajaribiwa: Docker image na `db:up` kupitia Docker Compose (Docker haikuwepo)
 | B. Safari kamili | Imekamilika kwa demo |
 | C. Nyaraka, arifa, mtandao dhaifu | Imekamilika kwa wavuti. App ya Android haijajengwa |
 | D. Malipo, LATRA, uendeshaji | Imekamilika kwa mifano ya ndani. Sandbox halisi zinahitaji mikataba |
-| E. Jaribio dogo la huduma | Baada ya vibali |
+| Jaribio dogo la faragha, bila malipo | Tayari kwenye mfumo. Maelezo yako `docs/OPERATIONS.md` |
+| E. Jaribio la huduma ya kulipia | Baada ya vibali |
 
 ## Yaliyobaki, kwa mpangilio
 
 1. App ya dereva ya React Native yenye GPS ya nyuma ya skrini, kwenye simu halisi.
-2. Adapter halisi, moja baada ya nyingine, sandbox ikipatikana. Anza na SMS na ramani.
+2. Adapter halisi, moja baada ya nyingine, sandbox ikipatikana. Anza na SMS. Barabara halisi za Sumbawanga tayari zipo, kutoka OpenStreetMap.
 3. Kutekeleza muda wa kuhifadhi data uliothibitishwa kisheria, na zana za nakala na ufutaji wa taarifa za mtu.
 4. Kuunganisha tahadhari za ufuatiliaji, jaribio la mzigo na ukaguzi wa usalama wa nje.

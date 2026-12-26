@@ -29,6 +29,8 @@
     "build": "node scripts/build.mjs",
     "build:demo": "node scripts/build.mjs --demo",
     "start:hosted-demo": "tsx scripts/migrate.ts && tsx scripts/seed.ts && node --enable-source-maps dist/api/server.mjs",
+    "build:pilot": "node scripts/build.mjs --pilot",
+    "start:pilot": "tsx scripts/migrate.ts && tsx scripts/pilot-setup.ts && node --enable-source-maps dist/api/server.mjs",
     "start": "node dist/api/server.mjs"
   },
   "devDependencies": {

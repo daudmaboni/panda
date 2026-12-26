@@ -1,14 +1,14 @@
-import type { LatLng, VehicleClass } from '@ride/domain';
+import type { LatLng, PackedRoad, VehicleClass } from '@ride/domain';
 
 export interface SmsProvider { send(m: { to: string; text: string; reference: string }): Promise<{ providerRef: string }> }
 
 export interface NotificationProvider { push(m: { userId: string; title: string; body: string; eventId: string }): Promise<void> }
 
-export interface RoadGraph { nodes: Record<string, [lng: number, lat: number]>; edges: [string, string][] }
+export interface RoadGraph { nodes: Record<string, [lng: number, lat: number]>; edges: [string, string][]; /** The lines to draw, when they come from a real map. */ roads?: PackedRoad[]; source?: string }
 export type GraphSource = (zoneId: string) => Promise<RoadGraph>;
 
 /** Supplies the base map that clients draw. */
-export interface MapProvider { basemap(zoneId: string): Promise<{ attribution: string; roads: LatLng[][] }> }
+export interface MapProvider { basemap(zoneId: string): Promise<{ attribution: string; roads: PackedRoad[] }> }
 
 export interface Route { metres: number; seconds: number; path: LatLng[] }
 export interface RoutingProvider {

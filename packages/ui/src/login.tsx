@@ -8,6 +8,8 @@ import { Button, ErrorText, Field } from './kit';
 interface Challenge { challengeId: string; expiresAt: string; resendAt: string; phone: string }
 /** The whole demo module is dropped from builds that are not demo builds. */
 export const DEMO = import.meta.env.VITE_DEMO === 'true';
+/** The private trial: codes are handed over in person and no trip is paid for. */
+export const PILOT = import.meta.env.VITE_PILOT === 'true';
 // The condition is written out at every lazy import, because only then does the bundler drop the demo file.
 const DemoAccounts = import.meta.env.VITE_DEMO === 'true' ? lazy(() => import('./demo').then((m) => ({ default: m.DemoAccounts }))) : null;
 
@@ -17,7 +19,33 @@ const INTRO: Record<AppName, [string, string]> = {
   admin: ['Dawati la uendeshaji', 'Ingia kwa namba ya simu na namba ya hatua ya pili.'],
 };
 
-export function Login({ onDone }: { onDone: (me: Me) => void }) {
+/** There is no SMS in the private trial, so each person signs in with the code the owner gave them. */
+function PersonalLogin({ onDone }: { onDone: (me: Me) => void }) {
+  const api = useApi();
+  const owner = api.app === 'admin';
+  const [phone, setPhone] = useStored('login:phone', '');
+  const [code, setCode] = useState('');
+  const normal = normalizePhone(phone);
+  const enter = useAction((_key) => api.post<Me>('/auth/personal', { app: api.app, code, ...(owner ? {} : { phone }) }), { onDone });
+  return (
+    <main className="login">
+      <div className="login-card">
+        <Brand suffix={api.app === 'driver' ? 'Dereva' : owner ? 'Uendeshaji' : undefined} />
+        <div><h1>{INTRO[api.app][0]}</h1><p className="muted">{owner ? 'Weka namba ya siri ya mmiliki.' : 'Hili ni jaribio la faragha. Ingia kwa namba ya simu na namba ya siri uliyopewa.'}</p></div>
+        <form onSubmit={(e) => { e.preventDefault(); void enter.run(); }} noValidate>
+          {!owner && <Field label="Namba ya simu" type="tel" inputMode="tel" autoComplete="tel" placeholder="0712 345 678" value={phone} onChange={(e) => setPhone(e.target.value)} />}
+          <Field label="Namba ya siri" type={owner ? 'password' : 'text'} inputMode={owner ? 'text' : 'numeric'} autoComplete="current-password" maxLength={64} value={code} onChange={(e) => setCode(e.target.value)} hint={owner ? undefined : 'Tarakimu 8. Usimpe mtu mwingine.'} />
+          <Button type="submit" busy={enter.busy} disabled={code.replace(/[\s-]/g, '').length < 8 || (!owner && !normal)}>Ingia</Button>
+          <ErrorText error={enter.error} />
+        </form>
+      </div>
+    </main>
+  );
+}
+
+export function Login(props: { onDone: (me: Me) => void }) { return PILOT ? <PersonalLogin {...props} /> : <SmsLogin {...props} />; }
+
+function SmsLogin({ onDone }: { onDone: (me: Me) => void }) {
   const api = useApi();
   const [phone, setPhone] = useStored('login:phone', '');
   const [challenge, setChallenge] = useState<Challenge | null>(null);

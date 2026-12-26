@@ -5,7 +5,7 @@ import { VEHICLE_LABEL_SW, formatDateTime, formatKm, formatMinutes, formatTzs } 
 import { Badge, Button, DemoPay, ErrorText, Loaded, Notice, Rows, Stars, Stops, useAction, useApi, useResource } from '@ride/ui';
 
 export const PAYMENT = {
-  PENDING: { label: 'Malipo yanasubiri', tone: 'warn' }, PAID: { label: 'Imelipwa', tone: 'good' }, DISPUTED: { label: 'Malipo yanachunguzwa', tone: 'bad' },
+  PENDING: { label: 'Malipo yanasubiri', tone: 'warn' }, PAID: { label: 'Imelipwa', tone: 'good' }, DISPUTED: { label: 'Malipo yanachunguzwa', tone: 'bad' }, WAIVED: { label: 'Bure, usilipe', tone: 'good' },
 } as const;
 
 interface Props { ride: Ride; onRide: (r: Ride) => void; onRefresh: () => Promise<void>; onClose: () => void; onHelp: () => void }
@@ -56,13 +56,14 @@ function Finished({ ride, onRide, onRefresh, onClose, onHelp }: Props) {
     <>
       <div className="stack">
         <small>{ride.code}</small><h1>Safari imekamilika</h1>
-        {ride.fareStatus === 'REVIEW' ? <Notice tone="warn"><b>Nauli inahakikiwa.</b> GPS haikutosha kupima safari. Usilipe hadi nauli ithibitishwe. Haitazidi {formatTzs(ride.estimatedFareTzs)}.</Notice>
+        {p?.status === 'WAIVED' ? <><h2>Safari ya jaribio ni bure</h2><p>Usimlipe dereva. {ride.finalFareTzs !== null ? <>Kama ingekuwa ya kulipia, nauli ingekuwa {formatTzs(ride.finalFareTzs)}.</> : 'GPS haikutosha kupima nauli ya kulinganisha.'}</p></>
+          : ride.fareStatus === 'REVIEW' ? <Notice tone="warn"><b>Nauli inahakikiwa.</b> GPS haikutosha kupima safari. Usilipe hadi nauli ithibitishwe. Haitazidi {formatTzs(ride.estimatedFareTzs)}.</Notice>
           : p && <div className="apart"><span className="big">{formatTzs(p.amountTzs ?? 0)}</span><Badge tone={PAYMENT[p.status].tone}>{PAYMENT[p.status].label}</Badge></div>}
         {p?.status === 'PENDING' && ride.fareStatus === 'FINAL' && <p>{p.method === 'CASH' ? <>Mpe {ride.driver?.name ?? 'dereva'} taslimu. Hali itabadilika akithibitisha.</> : p.underReview ? 'Kiasi kilichopokelewa hakilingani na nauli. Mhasibu anakagua.' : 'Tunasubiri uthibitisho wa mtoa huduma wa malipo. Usilipe mara mbili.'}</p>}
       </div>
       {DemoPay && p?.method === 'MOBILE' && p.status === 'PENDING' && !p.underReview && ride.fareStatus === 'FINAL' && <Suspense><DemoPay rideId={ride.id} onDone={() => void onRefresh()} /></Suspense>}
       <Rating ride={ride} onRide={onRide} />
-      {ride.receiptId && <Loaded of={receipt}>{(r) => <ReceiptCard r={r} />}</Loaded>}
+      {ride.receiptId && p?.status !== 'WAIVED' && <Loaded of={receipt}>{(r) => <ReceiptCard r={r} />}</Loaded>}
       <div className="actions end"><Button onClick={onClose}>Safari nyingine</Button><Button kind="secondary" onClick={onHelp}>Nimepata tatizo</Button></div>
     </>
   );

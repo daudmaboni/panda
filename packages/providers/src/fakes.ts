@@ -1,4 +1,5 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import { packRoad } from '@ride/domain';
 import type {
   DocumentStore, GraphSource, MapProvider, NotificationProvider, PaymentProvider, PaymentWebhook, RegulatorProvider,
   SmsProvider, TripReport, VehicleCheckProvider, VehicleCheckResult,
@@ -25,12 +26,12 @@ export class FakeNotifications implements NotificationProvider {
   }
 }
 
-export class FakeMaps implements MapProvider {
+export class GraphMaps implements MapProvider {
   constructor(private graph: GraphSource) {}
   async basemap(zoneId: string) {
     const g = await this.graph(zoneId);
     const p = (id: string) => ({ lng: g.nodes[id]![0], lat: g.nodes[id]![1] });
-    return { attribution: 'Ramani ya mfano, si vipimo halisi', roads: g.edges.map(([a, b]) => [p(a), p(b)]) };
+    return { attribution: g.source ?? 'Ramani ya mfano, si vipimo halisi', roads: g.roads ?? g.edges.map(([a, b]) => packRoad(1, [p(a), p(b)])) };
   }
 }
 

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import type { LatLng, VehicleClass } from '@ride/domain';
+import { unpackRoad, type LatLng, type PackedRoad, type VehicleClass } from '@ride/domain';
+import { RoadLayer } from './roads';
 import type { Place, ZoneMap } from '@ride/contracts';
 import { Icon, VehicleArt } from './art';
 
@@ -20,6 +21,15 @@ type XY = { x: number; y: number };
 
 const M_LAT = 110_574;
 const DEFAULT_SPAN_M = 4500;
+
+/** The invented demo map gets invented streets around it. A real map shows only what is really there. */
+const SKETCH = import.meta.env.VITE_DEMO === 'true';
+
+function SketchRoads({ roads, scale, line }: { roads: PackedRoad[]; scale: number; line: (p: LatLng[]) => string }) {
+  const width = Math.max(3, Math.min(11, scale * 90));
+  const paths = roads.map((r) => line(unpackRoad(r)));
+  return <>{[['#d3d8e4', width + 2.5], ['#fff', width]].map(([colour, w]) => paths.map((d, i) => <path key={`${colour}${i}`} d={d} stroke={colour as string} strokeWidth={w} fill="none" strokeLinecap="round" strokeLinejoin="round" />))}</>;
+}
 
 /** Draws whatever base map the maps provider returns. The demo provider returns an invented one and says so. */
 export function MapView({ map, places = [], from, to, path, track, driver, picking, children }: MapProps) {
@@ -112,25 +122,22 @@ export function MapView({ map, places = [], from, to, path, track, driver, picki
   }, [places, view, size, from, to]);
 
   const [a, b, pin, car] = [from && px(from), to && px(to), picking?.at && px(picking.at), driver && px(driver)];
-  const road = Math.max(3, Math.min(11, view.scale * 90));
   const shift = { x: size.w / 2 - view.x * view.scale, y: size.h / 2 - view.y * view.scale };
   return (
     <section className={`map${picking ? ' picking' : ''}`} aria-label={picking ? 'Ramani. Gusa au tumia mishale kuweka pini.' : 'Ramani'} ref={box}>
+      {!SKETCH && map && size.w > 0 && <RoadLayer roads={map.roads} plane={plane} planeKey={map.slug} size={size} view={view} />}
       <svg width="100%" height="100%" tabIndex={0} role="img" aria-label={from && to ? 'Njia ya safari' : 'Ramani ya eneo'} style={{ touchAction: picking ? 'none' : 'pan-y' }}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={keys}>
-        <defs>
+        {SKETCH && <defs>
           <pattern id="blocks" width="128" height="97" patternUnits="userSpaceOnUse" patternTransform={`translate(${shift.x % 1280} ${shift.y % 970}) rotate(-9)`}>
             <rect width="128" height="97" fill="#fbfbfd" />
             {[[3, 3], [67, 3], [3, 51], [67, 51]].map(([x, y], i) => <g key={i}><rect x={x} y={y} width="58" height="43" rx="4" fill={i === 2 ? '#e4e8f0' : '#eceff5'} /><rect x={x! + 8} y={y! + 9} width="17" height="9" rx="2" fill="#e0e4ed" /><rect x={x! + 33} y={y! + 23} width="14" height="10" rx="2" fill="#e0e4ed" /></g>)}
           </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#blocks)" />
+        </defs>}
+        {SKETCH && <rect width="100%" height="100%" fill="url(#blocks)" />}
+        {SKETCH && size.w > 0 && map && <SketchRoads roads={map.roads} scale={view.scale} line={line} />}
         {size.w > 0 && map && (
-          <>
-            <path d={`${line(map.boundary)}Z`} fill="none" stroke="#8f86d8" strokeWidth="2" strokeDasharray="7 7" opacity=".7" />
-            {map.roads.map((r, i) => <path key={i} d={line(r)} stroke="#d3d8e4" strokeWidth={road + 2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />)}
-            {map.roads.map((r, i) => <path key={i} d={line(r)} stroke="#fff" strokeWidth={road} fill="none" strokeLinecap="round" strokeLinejoin="round" />)}
-          </>
+          <path d={`${line(map.boundary)}Z`} fill="none" stroke="#8f86d8" strokeWidth="2" strokeDasharray="7 7" opacity=".7" />
         )}
         {track && track.length > 1 && <path d={line(track)} stroke="#1d8a63" strokeWidth="4" fill="none" strokeDasharray="2 7" strokeLinecap="round" />}
         {path && path.length > 1 && (

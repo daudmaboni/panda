@@ -5,4 +5,4 @@ export * from './hooks';
 export * from './kit';
 export * from './map';
 export * from './support';
-export { DEMO } from './login';
+export { DEMO, PILOT } from './login';

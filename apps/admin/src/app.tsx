@@ -1,18 +1,23 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { AdminCase } from '@ride/contracts';
 import { ROLE_LABEL_SW, hasPermission, type Permission, type Role } from '@ride/domain';
-import { Button, Header, Icon, IconButton, Rows, Sheet, useAction, useApi, useRealtime, useResource, useRoute, useStored, useToast, type IconName, type Signed } from '@ride/ui';
+import { Button, Header, Icon, IconButton, PILOT, Rows, Sheet, useAction, useApi, useRealtime, useResource, useRoute, useStored, useToast, type IconName, type Signed } from '@ride/ui';
 import { AuditPage, CalculatorPage, RegulatorPage, ShiftsPage } from './back-office';
 import { CasesPage } from './cases';
 import { DriversPage } from './drivers';
 import { FaresPage } from './fares';
+import { PeoplePage } from './people';
 import { FinancePage } from './finance';
 import { OverviewPage } from './overview';
 import { RidesPage } from './rides';
 
 export interface Desk { can: (p: Permission) => boolean; /** Grows whenever something changed, so that open pages reload. */ beat: number; me: Signed['me'] }
 
-const SECTIONS: { path: string; name: string; icon: IconName; needs: Permission; page: (d: Desk, rest: string[]) => ReactNode }[] = [
+/** A free trial has no roster, money or reports to the regulator. */
+const UNUSED_IN_TRIAL = ['zamu', 'fedha', 'latra', 'kikokotoo'];
+interface Section { path: string; name: string; icon: IconName; needs: Permission; page: (d: Desk, rest: string[]) => ReactNode }
+const ALL: Section[] = [
+  { path: 'watu', name: 'Watu wa jaribio', icon: 'person', needs: 'people.manage', page: (d) => <PeoplePage desk={d} /> },
   { path: 'muhtasari', name: 'Muhtasari', icon: 'chart', needs: 'metrics.read', page: (d) => <OverviewPage desk={d} /> },
   { path: 'matukio', name: 'Matukio', icon: 'alert', needs: 'cases.handle', page: (d) => <CasesPage desk={d} /> },
   { path: 'safari', name: 'Safari', icon: 'list', needs: 'rides.read', page: (d, [id]) => <RidesPage desk={d} id={id} /> },
@@ -24,6 +29,7 @@ const SECTIONS: { path: string; name: string; icon: IconName; needs: Permission;
   { path: 'kikokotoo', name: 'Kikokotoo', icon: 'note', needs: 'metrics.read', page: () => <CalculatorPage /> },
   { path: 'kumbukumbu', name: 'Kumbukumbu', icon: 'shield', needs: 'audit.read', page: () => <AuditPage /> },
 ];
+const SECTIONS = ALL.filter((s) => (PILOT ? !UNUSED_IN_TRIAL.includes(s.path) : s.path !== 'watu'));
 
 export function AdminApp({ session }: { session: Signed }) {
   const api = useApi();

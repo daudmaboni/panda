@@ -79,3 +79,17 @@ Demo iko kwenye mradi wa Railway unaoitwa `panda-rukwa-demo`, wenye huduma mbili
 - **Kuwasha:** `npm run start:hosted-demo` huandaa jedwali, huweka data ya mfano, kisha huwasha seva. Kuirudia hakuharibu data.
 - **Mipaka ya majaribio:** salio la mwanzo la Railway huisha baada ya siku 30 au likitumika lote, na demo husimama.
 - **Database nyingine:** badilisha `DATABASE_URL` pekee. Inahitaji PostgreSQL 16 au zaidi yenye `postgis` na `btree_gist`.
+
+## Jaribio dogo la faragha
+
+Ni `APP_MODE=pilot`: watu wachache wanaofahamiana, safari za bure, ramani halisi ya Sumbawanga. Hakuna SMS, malipo, leja wala taarifa kwa LATRA. Hifadhidata yake ni ya peke yake, kamwe si ile ya demo.
+
+- **Kujenga na kuwasha:** `npm run build:pilot`, kisha `npm run start:pilot`. Kuwasha tena hakufuti kitu.
+- **Mipangilio:** `APP_MODE=pilot`, `APP_SECRET` (herufi 32 au zaidi, za nasibu), `OWNER_CODE` (herufi 16 au zaidi), `DATABASE_URL`, `HOST=0.0.0.0`, `PORT`, `TRUST_PROXY=true`, `WEB_DIST=dist/web`.
+- **Watu:** mmiliki huingia `/admin/` kwa `OWNER_CODE`, kisha huongeza watu kwenye *Watu wa jaribio*. Kila mtu hupewa namba ya siri ya tarakimu 8 inayoonekana mara moja. Makosa matano hufunga namba kwa dakika 15.
+- **Hati:** mmiliki huziona kwa macho na kuandika tarehe tu. Hakuna nakala inayopakiwa.
+- **Dereva:** GPS ya kivinjari hufanya kazi skrini ikiwa imewashwa na app ikiwa mbele. App huizuia skrini kuzima dereva akiwa kazini.
+- **Kubadili `OWNER_CODE`:** badilisha kigezo na uwashe tena. Vipindi vya zamani vya mmiliki hufungwa. Kubadili `APP_SECRET` hufanya namba zote za siri zisifanye kazi.
+- **Ramani:** `db/pilot/sumbawanga.json` hutengenezwa na `scripts/zone-map.py`. Chanzo ni © OpenStreetMap contributors (ODbL) kupitia Overture Maps, na jina hilo lazima libaki kwenye ramani.
+
+Kabla ya kutoza nauli au kufungua kwa watu wasiofahamiana, rudi kwenye `docs/LAUNCH.md`.

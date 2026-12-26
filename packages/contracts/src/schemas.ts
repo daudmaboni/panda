@@ -21,7 +21,7 @@ export const phoneInput = z.string().transform((v, ctx) => {
 
 export const metaSchema = z.object({
   brand: z.object({ name: z.string(), shortName: z.string() }),
-  mode: z.enum(['demo', 'production']),
+  mode: z.enum(['demo', 'pilot', 'production']),
   zones: z.array(z.object({ slug: z.string(), name: z.string(), city: z.string() })),
   serverTime: iso,
 });
@@ -33,6 +33,8 @@ export const otpVerify = z.object({
   code: z.string().regex(/^\d{6}$/),
   totp: z.string().regex(/^\d{6}$/).optional(),
 });
+/** A code handed over in person, for the private trial. The owner's sign-in needs no phone number. */
+export const personalLogin = z.object({ app: appName, phone: phoneInput.optional(), code: z.string().trim().min(8).max(64) });
 export const meSchema = z.object({
   id: uuid, name: z.string().nullable(), phoneMasked: z.string(), app: appName, roles: z.array(z.string()),
 });
@@ -46,7 +48,9 @@ export const placeSchema = z.object({
 export type Place = z.infer<typeof placeSchema>;
 export const placesQuery = z.object({ zone: z.string().max(60), q: z.string().trim().max(60).default('') });
 export const zoneMapSchema = z.object({
-  slug: z.string(), name: z.string(), attribution: z.string(), boundary: z.array(latLng), roads: z.array(z.array(latLng)),
+  slug: z.string(), name: z.string(), attribution: z.string(), boundary: z.array(latLng), 
+  /** [class, lat, lng, dlat, dlng, ...] in units of 0.00001 degrees; class 0 is a main road, 3 a track. */
+  roads: z.array(z.array(z.int())),
 });
 export type ZoneMap = z.infer<typeof zoneMapSchema>;
 
@@ -70,7 +74,7 @@ export const rideRequest = z.object({ quoteId: uuid, paymentMethod, pickupNote: 
 
 export const positionView = latLng.extend({ recordedAt: iso, stale: z.boolean() });
 export const paymentView = z.object({
-  method: paymentMethod, status: z.enum(['PENDING', 'PAID', 'DISPUTED']), amountTzs: tzs.nullable(), underReview: z.boolean(), paidAt: iso.nullable(),
+  method: paymentMethod, status: z.enum(['PENDING', 'PAID', 'DISPUTED', 'WAIVED']), amountTzs: tzs.nullable(), underReview: z.boolean(), paidAt: iso.nullable(),
 });
 export const rideSchema = z.object({
   id: uuid, code: z.string(), state: z.enum(RIDE_STATES), version: z.int(), seq: z.int(), vehicleClass, seats: z.int(),

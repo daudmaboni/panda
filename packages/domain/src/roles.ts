@@ -7,6 +7,7 @@ export const ROLE_LABEL_SW: Record<Role, string> = {
 };
 
 export const PERMISSIONS = {
+  'people.manage': ['OWNER'],
   'metrics.read': ['OWNER', 'OPS'],
   'drivers.read': ['OWNER', 'OPS', 'REVIEWER'],
   'drivers.review': ['REVIEWER'],

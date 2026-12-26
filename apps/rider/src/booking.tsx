@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Place, Quote, Ride, ZoneMap } from '@ride/contracts';
 import { CLASS_CAPACITY, VEHICLE_CLASSES, VEHICLE_LABEL_SW, formatKm, formatMinutes, formatTzs, type LatLng, type VehicleClass } from '@ride/domain';
 import {
-  ApiError, Button, ErrorText, IconButton, Loaded, MapView, Notice, Rows, Select, Sheet, Stepper, Stops, VehicleArt, useAction, useApi, useOnline, useResource, useSecondsLeft, useStored,
+  ApiError, Button, ErrorText, IconButton, Loaded, MapView, Notice, PILOT, Rows, Select, Sheet, Stepper, Stops, VehicleArt, useAction, useApi, useOnline, useResource, useSecondsLeft, useStored,
 } from '@ride/ui';
 import { PlaceSheet, type Stop } from './place-sheet';
 
@@ -86,7 +86,7 @@ export function Booking({ places, map, zones, zone, onZone, onRide }: Props) {
             {refused && <ErrorText error={refused} />}
             {quotes.error && !quotes.data && <Notice tone="warn">{quotes.error.message} <button type="button" className="link" onClick={() => void quotes.refresh()}>Jaribu tena</button></Notice>}
             {places.error && !places.data && <Loaded of={places}>{() => null}</Loaded>}
-            <div className="actions end"><Button disabled={!quote} why={why} onClick={() => setConfirming(true)}>{quote ? `Endelea · ${formatTzs(quote.totalTzs)}` : 'Endelea'}</Button></div>
+            <div className="actions end"><Button disabled={!quote} why={why} onClick={() => setConfirming(true)}>{quote ? PILOT ? 'Endelea' : `Endelea · ${formatTzs(quote.totalTzs)}` : 'Endelea'}</Button></div>
           </>
         )}
       </section>
@@ -115,7 +115,7 @@ function Confirm({ quote, draft, patch, onNewQuote, onClose, onRide }: ConfirmPr
   // What was sent first is sent again unchanged, whatever is typed while waiting.
   const sent = useRef<object | null>(null);
   const ask = useAction(() => {
-    sent.current ??= { quoteId: agreed.quoteId, paymentMethod: draft.method, ...(draft.note.trim() ? { pickupNote: draft.note.trim() } : {}) };
+    sent.current ??= { quoteId: agreed.quoteId, paymentMethod: PILOT ? 'CASH' : draft.method, ...(draft.note.trim() ? { pickupNote: draft.note.trim() } : {}) };
     return api.post<Ride>('/rides', sent.current, `ride-${agreed.quoteId}`);
   }, {
     onDone: onRide,
@@ -135,18 +135,19 @@ function Confirm({ quote, draft, patch, onNewQuote, onClose, onRide }: ConfirmPr
   return (
     <Sheet title="Thibitisha safari" onClose={onClose}>
       <Stops from={agreed.from.label} to={agreed.to.label} />
-      <div className="apart"><span className="row"><VehicleArt kind={agreed.vehicleClass} width={54} /><span><b>{VEHICLE_LABEL_SW[agreed.vehicleClass]}</b><br /><small>Abiria {agreed.seats} · {formatKm(agreed.metres)} · {formatMinutes(agreed.seconds)}</small></span></span><span className="big">{formatTzs(agreed.totalTzs)}</span></div>
-      <details><summary>Bei imehesabiwaje?</summary>
+      <div className="apart"><span className="row"><VehicleArt kind={agreed.vehicleClass} width={54} /><span><b>{VEHICLE_LABEL_SW[agreed.vehicleClass]}</b><br /><small>Abiria {agreed.seats} · {formatKm(agreed.metres)} · {formatMinutes(agreed.seconds)}</small></span></span><span className="big">{PILOT ? 'Bure' : formatTzs(agreed.totalTzs)}</span></div>
+      {PILOT && <Notice tone="good"><b>Hili ni jaribio, kwa hiyo usilipe.</b> Safari ya kulipia ingekuwa {formatTzs(agreed.totalTzs)}.</Notice>}
+      {!PILOT && <><details><summary>Bei imehesabiwaje?</summary>
         <Rows items={b.shortTrip ? [['Safari fupi hadi km 1', formatTzs(b.totalTzs)]] : [['Nauli ya kuanzia', formatTzs(b.baseTzs)], ['Umbali', formatTzs(b.distanceTzs)], ['Muda', formatTzs(b.timeTzs)], b.minimumApplied && ['Kiwango cha chini', formatTzs(b.totalTzs)]]} />
         <p className="muted">Nauli ya mwisho haitazidi bei hii. Ukishuka mapema itahesabiwa upya.</p>
       </details>
-      <div className="stack"><h3>Utalipa kwa njia gani?</h3><div className="segmented" role="group" aria-label="Malipo">{METHODS.map(([v, t]) => <button key={v} type="button" aria-pressed={draft.method === v} onClick={() => patch({ method: v })}>{t}</button>)}</div></div>
+      <div className="stack"><h3>Utalipa kwa njia gani?</h3><div className="segmented" role="group" aria-label="Malipo">{METHODS.map(([v, t]) => <button key={v} type="button" aria-pressed={draft.method === v} onClick={() => patch({ method: v })}>{t}</button>)}</div></div></>}
       <div className="field"><label htmlFor="note">Maelezo kwa dereva, si lazima</label><input id="note" maxLength={140} placeholder="Kwa mfano: geti la pili" value={draft.note} onChange={(e) => patch({ note: e.target.value })} /></div>
       {renewed && !expired && <Notice tone="warn">Bei ya awali iliisha muda. {renewed.old === agreed.totalTzs ? `Bei mpya ni ileile, ${formatTzs(agreed.totalTzs)}.` : `Bei mpya ni ${formatTzs(agreed.totalTzs)} badala ya ${formatTzs(renewed.old)}.`} Thibitisha tena.</Notice>}
       {expired ? (
         <><Notice tone="warn">Bei hii imeisha muda. Omba bei mpya kisha uithibitishe.</Notice><Button busy={renew.busy} onClick={() => void renew.run()}>Pata bei mpya</Button></>
       ) : (
-        <><Button busy={ask.busy || unsure} onClick={() => void ask.run()}>{unsure ? 'Tunahakiki ombi lako' : `Omba ${VEHICLE_LABEL_SW[agreed.vehicleClass].toLowerCase()} · ${formatTzs(agreed.totalTzs)}`}</Button>
+        <><Button busy={ask.busy || unsure} onClick={() => void ask.run()}>{unsure ? 'Tunahakiki ombi lako' : `Omba ${VEHICLE_LABEL_SW[agreed.vehicleClass].toLowerCase()}${PILOT ? '' : ` · ${formatTzs(agreed.totalTzs)}`}`}</Button>
           {unsure ? <Notice tone="warn">Mtandao umekatika kabla ya jibu kufika. Tunajaribu tena kwa ombi lilelile, kwa hiyo hakutakuwa na safari mbili.</Notice> : <p className="note">Bei hii inadumu kwa {left >= 60 ? `dakika ${Math.ceil(left / 60)}` : `sekunde ${left}`} zaidi. Hutozwi ukighairi kabla ya safari kuanza.</p>}</>
       )}
       {!unsure && ask.error?.code !== 'QUOTE_EXPIRED' && <ErrorText error={ask.error ?? renew.error} />}

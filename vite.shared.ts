@@ -77,7 +77,7 @@ export const appConfig = (app: App) => defineConfig(({ mode, command }) => {
     envDir: root,
     plugins: [react(), shell(app, brand)],
     define: { 'import.meta.env.VITE_DEMO': JSON.stringify(String(demo)), __BRAND__: JSON.stringify({ name: brand.name, shortName: brand.shortName, tagline: brand.tagline, regionLabel: brand.regionLabel }) },
-    build: { outDir: `${root}/dist/web/${app}`, emptyOutDir: true, target: 'es2022' },
+    build: { outDir: `${root}/${process.env.BUILD_OUT || 'dist'}/web/${app}`, emptyOutDir: true, target: 'es2022' },
     server: { host: '127.0.0.1', port, strictPort: true, proxy: { '/v1': api, '/socket.io': { ...api, ws: true }, ...others } },
   };
 });

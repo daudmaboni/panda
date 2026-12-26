@@ -49,3 +49,20 @@ export function measureTrack(points: TrackPoint[], start: LatLng, startedAt: Dat
     last: prev ? { lat: prev.lat, lng: prev.lng } : null,
   };
 }
+
+/** [class, lat, lng, dlat, dlng, ...] in units of 0.00001 degrees, about one metre. Class 0 is a main road and 3 a track. */
+export type PackedRoad = number[];
+export const ROAD_UNIT = 1e5;
+
+/** Reads a packed road as points, first to last. */
+export function unpackRoad(road: PackedRoad): LatLng[] {
+  let [lat, lng] = [road[1]!, road[2]!];
+  const out = [{ lat: lat / ROAD_UNIT, lng: lng / ROAD_UNIT }];
+  for (let i = 3; i < road.length; i += 2) { lat += road[i]!; lng += road[i + 1]!; out.push({ lat: lat / ROAD_UNIT, lng: lng / ROAD_UNIT }); }
+  return out;
+}
+
+export function packRoad(kind: number, points: LatLng[]): PackedRoad {
+  const at = points.map((p) => [Math.round(p.lat * ROAD_UNIT), Math.round(p.lng * ROAD_UNIT)] as const);
+  return [kind, ...at[0]!, ...at.slice(1).flatMap((p, i) => [p[0] - at[i]![0], p[1] - at[i]![1]])];
+}

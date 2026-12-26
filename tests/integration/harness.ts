@@ -8,6 +8,7 @@ import { loadConfig } from '../../apps/api/src/core/config';
 import { dispatchTick } from '../../apps/api/src/modules/dispatch';
 import { drainOutbox } from '../../apps/api/src/core/worker';
 import { migrate } from '../../scripts/migrate';
+import { setUpPilot } from '../../scripts/pilot-setup';
 import { seed } from '../../scripts/seed';
 
 const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? 'postgres://ride:ride@127.0.0.1:5433/postgres';
@@ -130,4 +131,17 @@ export async function createWorld(env: Record<string, string> = {}, live = false
   if (!live) platform.context.wake = () => {};
   const port = await platform.listen(0);
   return new World(platform, `http://127.0.0.1:${port}`, name);
+}
+
+/** The private trial as the owner would run it: real map, personal codes, no demo people. */
+export async function createPilotWorld(ownerCode: string, more: Record<string, string> = {}, live = false): Promise<World> {
+  const name = `ride_test_${randomUUID().slice(0, 8)}`;
+  await admin(`CREATE DATABASE ${name}`);
+  const url = databaseUrlFor(name);
+  const env = { APP_MODE: 'pilot', APP_SECRET: 'test-secret-that-is-long-enough-for-config', OWNER_CODE: ownerCode, DATABASE_URL: url, AUTH_REQUESTS_PER_MINUTE: '1000', REQUESTS_PER_MINUTE: '100000', GPS_MAX_SPEED_KMH: '1000000', ...more };
+  await migrate(url);
+  await setUpPilot(env, url);
+  const platform = await createPlatform(loadConfig(env), {}, { worker: live, quiet: true });
+  if (!live) platform.context.wake = () => {};
+  return new World(platform, `http://127.0.0.1:${await platform.listen(0)}`, name);
 }

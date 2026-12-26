@@ -96,6 +96,7 @@
            "type": "string",
            "enum": [
             "demo",
+            "pilot",
             "production"
            ]
           },
@@ -261,6 +262,107 @@
         },
         "required": [
          "challengeId",
+         "code"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "format": "uuid",
+           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+           "nullable": true,
+           "type": "string"
+          },
+          "phoneMasked": {
+           "type": "string"
+          },
+          "app": {
+           "type": "string",
+           "enum": [
+            "rider",
+            "driver",
+            "admin"
+           ]
+          },
+          "roles": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          }
+         },
+         "required": [
+          "id",
+          "name",
+          "phoneMasked",
+          "app",
+          "roles"
+         ],
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Refused. `error.code` is stable, `error.message` is Swahili.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/auth/personal": {
+   "post": {
+    "operationId": "personalLogin",
+    "summary": "Private trial only: sign in with a code received in person",
+    "tags": [
+     "public"
+    ],
+    "security": [],
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "app": {
+          "type": "string",
+          "enum": [
+           "rider",
+           "driver",
+           "admin"
+          ]
+         },
+         "phone": {
+          "type": "string"
+         },
+         "code": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64
+         }
+        },
+        "required": [
+         "app",
          "code"
         ]
        }
@@ -735,24 +837,9 @@
            "items": {
             "type": "array",
             "items": {
-             "type": "object",
-             "properties": {
-              "lat": {
-               "type": "number",
-               "minimum": -90,
-               "maximum": 90
-              },
-              "lng": {
-               "type": "number",
-               "minimum": -180,
-               "maximum": 180
-              }
-             },
-             "required": [
-              "lat",
-              "lng"
-             ],
-             "additionalProperties": false
+             "type": "integer",
+             "minimum": -9007199254740991,
+             "maximum": 9007199254740991
             }
            }
           }
@@ -1502,7 +1589,8 @@
              "enum": [
               "PENDING",
               "PAID",
-              "DISPUTED"
+              "DISPUTED",
+              "WAIVED"
              ]
             },
             "amountTzs": {
@@ -2184,7 +2272,8 @@
                "enum": [
                 "PENDING",
                 "PAID",
-                "DISPUTED"
+                "DISPUTED",
+                "WAIVED"
                ]
               },
               "amountTzs": {
@@ -2738,7 +2827,8 @@
              "enum": [
               "PENDING",
               "PAID",
-              "DISPUTED"
+              "DISPUTED",
+              "WAIVED"
              ]
             },
             "amountTzs": {
@@ -3317,7 +3407,8 @@
              "enum": [
               "PENDING",
               "PAID",
-              "DISPUTED"
+              "DISPUTED",
+              "WAIVED"
              ]
             },
             "amountTzs": {
@@ -3886,7 +3977,8 @@
              "enum": [
               "PENDING",
               "PAID",
-              "DISPUTED"
+              "DISPUTED",
+              "WAIVED"
              ]
             },
             "amountTzs": {
@@ -4451,7 +4543,8 @@
              "enum": [
               "PENDING",
               "PAID",
-              "DISPUTED"
+              "DISPUTED",
+              "WAIVED"
              ]
             },
             "amountTzs": {
@@ -5044,7 +5137,8 @@
              "enum": [
               "PENDING",
               "PAID",
-              "DISPUTED"
+              "DISPUTED",
+              "WAIVED"
              ]
             },
             "amountTzs": {
@@ -5964,7 +6058,8 @@
                "enum": [
                 "PENDING",
                 "PAID",
-                "DISPUTED"
+                "DISPUTED",
+                "WAIVED"
                ]
               },
               "amountTzs": {
@@ -6979,7 +7074,8 @@
                "enum": [
                 "PENDING",
                 "PAID",
-                "DISPUTED"
+                "DISPUTED",
+                "WAIVED"
                ]
               },
               "amountTzs": {
@@ -7949,7 +8045,8 @@
                "enum": [
                 "PENDING",
                 "PAID",
-                "DISPUTED"
+                "DISPUTED",
+                "WAIVED"
                ]
               },
               "amountTzs": {
@@ -8928,7 +9025,8 @@
                "enum": [
                 "PENDING",
                 "PAID",
-                "DISPUTED"
+                "DISPUTED",
+                "WAIVED"
                ]
               },
               "amountTzs": {
@@ -9832,7 +9930,8 @@
              "enum": [
               "PENDING",
               "PAID",
-              "DISPUTED"
+              "DISPUTED",
+              "WAIVED"
              ]
             },
             "amountTzs": {
@@ -10473,7 +10572,8 @@
              "enum": [
               "PENDING",
               "PAID",
-              "DISPUTED"
+              "DISPUTED",
+              "WAIVED"
              ]
             },
             "amountTzs": {
@@ -11042,7 +11142,8 @@
              "enum": [
               "PENDING",
               "PAID",
-              "DISPUTED"
+              "DISPUTED",
+              "WAIVED"
              ]
             },
             "amountTzs": {
@@ -11613,7 +11714,8 @@
              "enum": [
               "PENDING",
               "PAID",
-              "DISPUTED"
+              "DISPUTED",
+              "WAIVED"
              ]
             },
             "amountTzs": {
@@ -12178,7 +12280,8 @@
              "enum": [
               "PENDING",
               "PAID",
-              "DISPUTED"
+              "DISPUTED",
+              "WAIVED"
              ]
             },
             "amountTzs": {
@@ -12682,6 +12785,395 @@
           "criticalCases",
           "byClass",
           "hourly"
+         ],
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Refused. `error.code` is stable, `error.message` is Swahili.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/admin/people": {
+   "get": {
+    "operationId": "adminPeople",
+    "summary": "Private trial only: who may take part",
+    "tags": [
+     "admin"
+    ],
+    "x-permission": "people.manage",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             },
+             "name": {
+              "nullable": true,
+              "type": "string"
+             },
+             "phoneMasked": {
+              "type": "string"
+             },
+             "kind": {
+              "type": "string",
+              "enum": [
+               "RIDER",
+               "DRIVER"
+              ]
+             },
+             "plate": {
+              "nullable": true,
+              "type": "string"
+             },
+             "active": {
+              "type": "boolean"
+             },
+             "locked": {
+              "type": "boolean"
+             },
+             "lastSeenAt": {
+              "nullable": true,
+              "type": "string"
+             },
+             "trips": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+             }
+            },
+            "required": [
+             "id",
+             "name",
+             "phoneMasked",
+             "kind",
+             "plate",
+             "active",
+             "locked",
+             "lastSeenAt",
+             "trips"
+            ],
+            "additionalProperties": false
+           }
+          }
+         },
+         "required": [
+          "items"
+         ],
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Refused. `error.code` is stable, `error.message` is Swahili.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "adminInvite",
+    "summary": "Private trial only: add a person and get their code, which is shown once",
+    "tags": [
+     "admin"
+    ],
+    "x-permission": "people.manage",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+         },
+         "phone": {
+          "type": "string"
+         },
+         "driver": {
+          "type": "object",
+          "properties": {
+           "licenceNo": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 30
+           },
+           "licenceExpires": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+           },
+           "insuranceExpires": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+           },
+           "plate": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 15
+           },
+           "vehicleClass": {
+            "type": "string",
+            "enum": [
+             "BODA",
+             "BAJAJI"
+            ]
+           },
+           "colour": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 30
+           },
+           "sighted": {
+            "type": "boolean",
+            "enum": [
+             true
+            ]
+           }
+          },
+          "required": [
+           "licenceNo",
+           "licenceExpires",
+           "insuranceExpires",
+           "plate",
+           "vehicleClass",
+           "colour",
+           "sighted"
+          ]
+         }
+        },
+        "required": [
+         "name",
+         "phone"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "format": "uuid",
+           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+           "type": "string"
+          },
+          "kind": {
+           "type": "string",
+           "enum": [
+            "RIDER",
+            "DRIVER"
+           ]
+          },
+          "code": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "name",
+          "kind",
+          "code"
+         ],
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Refused. `error.code` is stable, `error.message` is Swahili.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/admin/people/{id}/code": {
+   "post": {
+    "operationId": "adminNewCode",
+    "summary": "Private trial only: a new code; the old one and its sessions stop working",
+    "tags": [
+     "admin"
+    ],
+    "x-permission": "people.manage",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "format": "uuid",
+           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+           "type": "string"
+          },
+          "kind": {
+           "type": "string",
+           "enum": [
+            "RIDER",
+            "DRIVER"
+           ]
+          },
+          "code": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "name",
+          "kind",
+          "code"
+         ],
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Refused. `error.code` is stable, `error.message` is Swahili.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/admin/people/{id}/remove": {
+   "post": {
+    "operationId": "adminRemovePerson",
+    "summary": "Private trial only: close access at once",
+    "tags": [
+     "admin"
+    ],
+    "x-permission": "people.manage",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "type": "boolean",
+           "enum": [
+            true
+           ]
+          }
+         },
+         "required": [
+          "ok"
          ],
          "additionalProperties": false
         }
@@ -13870,7 +14362,8 @@
              "enum": [
               "PENDING",
               "PAID",
-              "DISPUTED"
+              "DISPUTED",
+              "WAIVED"
              ]
             },
             "amountTzs": {

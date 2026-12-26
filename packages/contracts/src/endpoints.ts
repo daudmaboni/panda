@@ -37,6 +37,7 @@ export const endpoints = {
   meta: ep('GET', '/meta', 'public', 'Brand, mode and active zones', s.metaSchema),
   otpRequest: ep('POST', '/auth/otp/request', 'public', 'Send a login code', s.otpChallenge, { body: s.otpRequest }),
   otpVerify: ep('POST', '/auth/otp/verify', 'public', 'Exchange a code for a session cookie. Admins also need a TOTP code', s.meSchema, { body: s.otpVerify }),
+  personalLogin: ep('POST', '/auth/personal', 'public', 'Private trial only: sign in with a code received in person', s.meSchema, { body: s.personalLogin }),
   logout: ep('POST', '/auth/logout', 'any', 'End this session', s.ok),
   me: ep('GET', '/me', 'any', 'Signed-in account', s.meSchema),
   updateMe: ep('PATCH', '/me', 'any', 'Set the display name', s.meSchema, { body: s.meUpdate }),
@@ -72,6 +73,10 @@ export const endpoints = {
   cashConfirm: ep('POST', '/rides/:id/cash-confirm', 'driver', 'Confirm the cash received; a different amount opens a dispute', s.rideSchema, { params: idParam, body: s.cashConfirmBody, idempotent: true }),
 
   adminMetrics: ep('GET', '/admin/metrics', 'admin', 'Figures for a Tanzanian day', a.metricsSchema, { permission: 'metrics.read', query: s.dayQuery }),
+  adminPeople: ep('GET', '/admin/people', 'admin', 'Private trial only: who may take part', z.object({ items: z.array(a.trialPerson) }), { permission: 'people.manage' }),
+  adminInvite: ep('POST', '/admin/people', 'admin', 'Private trial only: add a person and get their code, which is shown once', a.personalCode, { permission: 'people.manage', body: a.trialInvite }),
+  adminNewCode: ep('POST', '/admin/people/:id/code', 'admin', 'Private trial only: a new code; the old one and its sessions stop working', a.personalCode, { permission: 'people.manage', params: idParam }),
+  adminRemovePerson: ep('POST', '/admin/people/:id/remove', 'admin', 'Private trial only: close access at once', s.ok, { permission: 'people.manage', params: idParam }),
   adminDrivers: ep('GET', '/admin/drivers', 'admin', 'Drivers, vehicles and documents', z.object({ items: z.array(a.adminDriver) }), { permission: 'drivers.read', query: z.object({ status: z.string().max(20).optional() }) }),
   adminReview: ep('POST', '/admin/reviews', 'admin', 'Approve, reject or suspend with a reason', s.ok, { permission: 'drivers.review', body: a.reviewBody, idempotent: true }),
   adminVehicleCheck: ep('POST', '/admin/vehicles/:id/check', 'admin', 'Run the vehicle check again', z.object({ status: z.string(), reason: z.string().nullable() }), { permission: 'drivers.review', params: idParam }),

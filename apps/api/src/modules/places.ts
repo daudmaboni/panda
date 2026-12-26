@@ -1,4 +1,5 @@
 import type { LatLng } from '@ride/domain';
+import { graphFromRoads, type RoadGraph } from '@ride/providers';
 import type { Db } from '../core/db';
 import { all, one } from '../core/db';
 import { must } from '../core/errors';
@@ -12,8 +13,16 @@ export const MAKE_POINT = (lng: string, lat: string) => `ST_SetSRID(ST_MakePoint
 export const boundaryPoints = (geojson: string): LatLng[] =>
   (JSON.parse(geojson).coordinates[0] as [number, number][]).map(([lng, lat]) => ({ lat, lng }));
 
-export async function graphSource(db: Db, zoneId: string) {
-  return must(await one(db, 'SELECT graph FROM road_networks WHERE zone_id = $1', [zoneId])).graph;
+const graphs = new Map<string, { version: string; graph: RoadGraph }>();
+/** A town has tens of thousands of points, so the network is read again only after an import changed it. */
+export async function graphSource(db: Db, zoneId: string): Promise<RoadGraph> {
+  const { version } = must(await one(db, 'SELECT xmin::text AS version FROM road_networks WHERE zone_id = $1', [zoneId]));
+  const known = graphs.get(zoneId);
+  if (known && known.version === version) return known.graph;
+  const r = must(await one(db, 'SELECT graph, source FROM road_networks WHERE zone_id = $1', [zoneId]));
+  const graph = r.graph.roads ? graphFromRoads(r.graph.roads, r.source) : r.graph as RoadGraph;
+  graphs.set(zoneId, { version, graph });
+  return graph;
 }
 
 export const placeHandlers = {

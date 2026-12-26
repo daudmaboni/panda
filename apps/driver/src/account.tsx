@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { DriverState } from '@ride/contracts';
-import { DOCUMENT_LABEL_SW, DRIVER_DOCUMENTS, VEHICLE_CLASSES, VEHICLE_DOCUMENTS, VEHICLE_LABEL_SW, tzDay, type DocumentType, type VehicleClass } from '@ride/domain';
-import { Badge, Button, DEMO, ErrorText, Field, HelpSheet, Loaded, Notice, Rows, Select, Sheet, useAction, useApi, useResource, useStored, type Signed } from '@ride/ui';
+import { DOCUMENT_LABEL_SW, DRIVER_DOCUMENTS, TRIAL_DRIVER_DOCUMENTS, TRIAL_VEHICLE_DOCUMENTS, VEHICLE_CLASSES, VEHICLE_DOCUMENTS, VEHICLE_LABEL_SW, tzDay, type DocumentType, type VehicleClass } from '@ride/domain';
+import { Badge, Button, DEMO, PILOT, ErrorText, Field, HelpSheet, Loaded, Notice, Rows, Select, Sheet, useAction, useApi, useResource, useStored, type Signed } from '@ride/ui';
 
 type Doc = DriverState['documents'][number];
 const STATUS = {
@@ -23,13 +23,13 @@ export function AccountPage({ session, state: s, onState }: { session: Signed; s
       {(s.status === 'REJECTED' || s.status === 'SUSPENDED') && <Notice tone="bad"><b>Sababu: {s.statusReason ?? 'haijaandikwa'}.</b> {s.status === 'REJECTED' ? 'Rekebisha kisha utume tena.' : 'Wasiliana na msaada.'}</Notice>}
       {(s.status === 'PENDING' || s.status === 'REJECTED') && <Button kind="secondary" onClick={() => setEditing(true)}>Rekebisha maombi</Button>}
       <section className="card"><h2>Taarifa zangu</h2><Rows items={[['Simu', session.me.phoneMasked], ['Eneo la kazi', s.zone?.name ?? 'Halijachaguliwa']]} /></section>
-      <section className="card"><h2>Nyaraka za dereva</h2><Documents types={DRIVER_DOCUMENTS} docs={s.documents} onPick={(type) => setDoc({ type })} /></section>
+      <section className="card"><h2>Nyaraka za dereva</h2><Documents types={PILOT ? TRIAL_DRIVER_DOCUMENTS : DRIVER_DOCUMENTS} docs={s.documents} onPick={(type) => setDoc({ type })} /></section>
       {s.vehicles.map((v) => (
         <section className="card" key={v.id}>
           <div className="apart wrap"><span className="plate">{v.plate}</span><Badge tone={STATUS[v.status as keyof typeof STATUS]?.tone ?? 'grey'}>{STATUS[v.status as keyof typeof STATUS]?.label ?? v.status}</Badge></div>
           {v.statusReason && <p className="error">{v.statusReason}</p>}
           <Rows items={[['Aina', VEHICLE_LABEL_SW[v.vehicleClass]], ['Rangi na modeli', `${v.colour} · ${v.model}`], ['Uwezo', `Abiria ${v.seats}`]]} />
-          <Documents types={VEHICLE_DOCUMENTS} docs={v.documents} onPick={(type) => setDoc({ type, vehicleId: v.id })} />
+          <Documents types={PILOT ? TRIAL_VEHICLE_DOCUMENTS : VEHICLE_DOCUMENTS} docs={v.documents} onPick={(type) => setDoc({ type, vehicleId: v.id })} />
         </section>
       ))}
       <Button kind="secondary" icon="help" onClick={() => setHelp(true)}>Msaada na malalamiko</Button>
@@ -66,7 +66,7 @@ function SubmitDocument({ type, vehicleId, onClose, onState }: { type: DocumentT
         <><Notice>Demo haipokei picha wala hati halisi. Mfumo utatengeneza hati ya mfano yenye tarehe utakayoweka.</Notice>
           <Field label="Inaisha lini?" type="date" min={tzDay()} value={until} onChange={(e) => setUntil(e.target.value)} error={send.error?.fields.expiresAt} />
           <Button busy={send.busy} disabled={!until} onClick={() => void send.run()}>Wasilisha hati ya mfano</Button>{!send.error?.fields.expiresAt && <ErrorText error={send.error} />}</>
-      ) : <Notice tone="warn">Kupakia nyaraka kumefungwa hadi hifadhi salama ya nyaraka na usajili wa ulinzi wa taarifa vikamilike. Peleka nyaraka zako kituoni.</Notice>}
+      ) : PILOT ? <Notice>Mwonyeshe mmiliki wa jaribio hati hii mpya ana kwa ana.</Notice> : <Notice tone="warn">Kupakia nyaraka kumefungwa hadi hifadhi salama ya nyaraka na usajili wa ulinzi wa taarifa vikamilike. Peleka nyaraka zako kituoni.</Notice>}
     </Sheet>
   );
 }

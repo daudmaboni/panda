@@ -8,7 +8,12 @@ export type Row = Record<string, any>;
 export interface Db { query<T extends Row = Row>(sql: string, args?: unknown[]): Promise<{ rows: T[]; rowCount: number | null }> }
 export type Pool = pg.Pool;
 
-export const createPool = (url: string, max = 20) => new pg.Pool({ connectionString: url, max });
+export function createPool(url: string, max = 20) {
+  const pool = new pg.Pool({ connectionString: url, max });
+  // A database restart ends idle connections. Without a listener that would end the whole server too; the pool opens new ones by itself.
+  pool.on('error', (err) => console.error('idle database connection lost:', err.message));
+  return pool;
+}
 
 export const one = async <T extends Row = Row>(db: Db, sql: string, args: unknown[] = []) => (await db.query<T>(sql, args)).rows[0];
 export const all = async <T extends Row = Row>(db: Db, sql: string, args: unknown[] = []) => (await db.query<T>(sql, args)).rows;

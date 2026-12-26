@@ -11,6 +11,7 @@ export const ERRORS = {
   IDEMPOTENCY_KEY_REQUIRED: [422, 'Ombi halina ufunguo wa kuzuia marudio.'],
   IDEMPOTENCY_CONFLICT: [409, 'Ufunguo huu umetumika kwa ombi tofauti.'],
   OTP_INVALID: [401, 'Namba ya kuthibitisha si sahihi au imeisha muda.'],
+  CODE_INVALID: [401, 'Namba ya simu au namba ya siri si sahihi. Ukikosea mara 5, subiri dakika 15.'],
   TOTP_INVALID: [401, 'Namba ya hatua ya pili si sahihi.'],
   SAME_PLACE: [422, 'Unakotoka na unakoenda ni sehemu ileile. Chagua sehemu nyingine.'],
   OUTSIDE_ZONE: [422, 'Sehemu hii iko nje ya eneo la huduma kwa sasa.'],

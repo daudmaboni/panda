@@ -44,6 +44,13 @@ export async function markPaid(db: Db, ride: Row, actor: Actor, data: Record<str
 
 /** Sets the payable amount once the fare is final. Mobile money is then requested through the provider. */
 export async function openPayment(db: Db, ride: Row) {
+  // In a free trial the fare is shown for comparison only: nobody pays, nothing is booked and nothing is reported.
+  if (must(await one(db, 'SELECT free_trial FROM zones WHERE id = $1', [ride.zone_id])).free_trial) {
+    await db.query(`
+      INSERT INTO payments (ride_id, method, amount_tzs, status) VALUES ($1, 'CASH', $2, 'WAIVED')
+      ON CONFLICT (ride_id) DO UPDATE SET amount_tzs = excluded.amount_tzs`, [ride.id, ride.final_fare_tzs]);
+    return;
+  }
   await db.query(`
     INSERT INTO payments (ride_id, method, amount_tzs, review_reason) VALUES ($1, $2, $3, $4)
     ON CONFLICT (ride_id) DO UPDATE SET amount_tzs = excluded.amount_tzs, review_reason = excluded.review_reason`,

@@ -1,6 +1,6 @@
 import { RIDE_STATES } from '@ride/domain';
 import { z } from 'zod';
-import { dayString, documentView, iso, latLng, paymentView, reason, tzs, uuid, vehicleClass, vehicleView } from './schemas';
+import { dayString, documentView, iso, latLng, paymentView, phoneInput, reason, tzs, uuid, vehicleClass, vehicleView } from './schemas';
 
 export const metricsSchema = z.object({
   date: z.string(),
@@ -13,6 +13,21 @@ export const metricsSchema = z.object({
   hourly: z.array(z.object({ hour: z.int(), requests: z.int(), completed: z.int() })),
 });
 export type Metrics = z.infer<typeof metricsSchema>;
+
+export const trialPerson = z.object({
+  id: uuid, name: z.string().nullable(), phoneMasked: z.string(), kind: z.enum(['RIDER', 'DRIVER']), plate: z.string().nullable(), active: z.boolean(), locked: z.boolean(), lastSeenAt: iso.nullable(), trips: z.int(),
+});
+export type TrialPerson = z.infer<typeof trialPerson>;
+export const personalCode = z.object({ id: uuid, name: z.string(), kind: z.enum(['RIDER', 'DRIVER']), code: z.string() });
+export type PersonalCode = z.infer<typeof personalCode>;
+export const trialInvite = z.object({
+  name: z.string().trim().min(2).max(60), phone: phoneInput,
+  /** Present for a driver. The owner has seen the papers and the helmets in person; no copies are kept. */
+  driver: z.object({
+    licenceNo: z.string().trim().min(3).max(30), licenceExpires: dayString, insuranceExpires: dayString,
+    plate: z.string().trim().min(4).max(15).transform((v) => v.toUpperCase().replace(/\s+/g, ' ')), vehicleClass, colour: z.string().trim().min(2).max(30), sighted: z.literal(true),
+  }).optional(),
+});
 
 export const adminDriver = z.object({
   id: uuid, name: z.string().nullable(), phoneMasked: z.string(), status: z.string(), statusReason: z.string().nullable(), zone: z.string().nullable(),

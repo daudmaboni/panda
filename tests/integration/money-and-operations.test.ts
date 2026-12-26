@@ -8,7 +8,7 @@ import type { AdminDriver, DriverReport, DriverState, FinanceSummary, Place, Rea
 import { tzDay } from '@ride/domain';
 import { documentSweep, escalateIncidents } from '../../apps/api/src/core/worker';
 import { backupCheck } from '../../scripts/backup-check';
-import { importZone, readZone } from '../../scripts/lib';
+import { importZone, readZone, type DrawnZone } from '../../scripts/lib';
 import { Client, code, createWorld, databaseUrlFor, type World } from './harness';
 
 type User = Client & { userId: string };
@@ -303,7 +303,7 @@ describe('prices, zones and rosters are data', () => {
     await neema.post(`/rides/${ride.id}/cancel`, { reason: 'OTHER' });
   });
   it('opens a new town with data only', async () => {
-    const z = readZone('db/seeds/zones/mpanda.json');
+    const z = readZone('db/seeds/zones/mpanda.json') as DrawnZone;
     const [a, b] = ['A', 'B'].map((k) => ({ lng: z.origin.lng + z.nodesKm[k]![0] / 110.6, lat: z.origin.lat + z.nodesKm[k]![1] / 110.574 }));
     expect(code(await w.quote(neema, a!, b!))).toBe('OUTSIDE_ZONE');
     const zone = (await owner.get('/admin/zones')).body.items.find((x: any) => x.slug === 'mpanda');

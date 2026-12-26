@@ -1,7 +1,7 @@
 import {
-  FakeDocumentStore, FakeMaps, FakeNotifications, FakePayments, FakeRegulator, FakeSms, FakeVehicleChecks,
+  FakeDocumentStore, GraphMaps, FakeNotifications, FakePayments, FakeRegulator, FakeSms, FakeVehicleChecks,
 } from './fakes';
-import { FakeRouting } from './routing';
+import { GraphRouting } from './routing';
 import type { GraphSource, Providers } from './types';
 
 export interface FakeProviders extends Providers {
@@ -38,8 +38,8 @@ export function createFakeProviders(graph: GraphSource, secret: string): FakePro
   return {
     sms: new FakeSms(),
     notifications: new FakeNotifications(),
-    maps: new FakeMaps(graph),
-    routing: new FakeRouting(graph),
+    maps: new GraphMaps(graph),
+    routing: new GraphRouting(graph),
     payments: new FakePayments(`${secret}:payments`),
     vehicleChecks: new FakeVehicleChecks(),
     regulator: new FakeRegulator(),
