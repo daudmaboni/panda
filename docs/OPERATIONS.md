@@ -70,11 +70,13 @@ Badili mara moja siri ikivuja au mtu mwenye ufikiaji akiondoka.
 2. Data ikiharibika, zuia maombi mapya kwa kufunga eneo kwenye *Bei na mipaka*, acha safari hai ziishe, kisha rejesha nakala.
 3. Bei mbaya: pendekeza toleo jipya lenye viwango vya awali. Safari zilizokubaliwa hazibadiliki.
 
-## Demo ya mtandaoni (Render)
+## Demo ya mtandaoni (Railway)
 
-`render.yaml` inaweka demo kwenye mpango wa bure wa Render, pamoja na database yake. Ni ya kuonyesha tu: data ni za mfano na `APP_MODE=demo`.
+`railway.json` ina amri za kujenga na kuwasha demo kwenye Railway. Ni ya kuonyesha tu: data ni za mfano na `APP_MODE=demo`. Render haikutumika kwa sababu anwani za `onrender.com` hazikufunguka kwenye mtandao wa mmiliki (Desemba 2026).
+
+- **Mipangilio ya seva:** `APP_MODE=demo`, `APP_SECRET` (herufi 32 au zaidi, za nasibu), `DEMO_PASSWORD`, `DATABASE_URL`, `HOST=0.0.0.0`, `TRUST_PROXY=true`, `WEB_DIST=dist/web`, pamoja na vikomo vilivyolegezwa vilivyo kwenye `.env.example`. `PORT` inatolewa na Railway.
 
 - **Nenosiri:** `DEMO_PASSWORD` linalinda kila ukurasa na API, kwa sababu kitufe cha demo kinamruhusu yeyote kuingia kama mmiliki. Demo iliyo nyuma ya proxy haiwaki bila nenosiri la herufi 8 au zaidi. Ukilibadilisha, kila aliyekuwa ndani ataulizwa upya.
 - **Kuwasha:** `npm run start:hosted-demo` huandaa jedwali, huweka data ya mfano, kisha huwasha seva. Kuirudia hakuharibu data.
-- **Mipaka ya mpango wa bure:** seva hulala baada ya dakika 15 bila matumizi, na database huisha baada ya siku 30.
+- **Mipaka ya majaribio:** salio la mwanzo la Railway huisha baada ya siku 30 au likitumika lote, na demo husimama.
 - **Database nyingine:** badilisha `DATABASE_URL` pekee. Inahitaji PostgreSQL 16 au zaidi yenye `postgis` na `btree_gist`.
