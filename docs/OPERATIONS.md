@@ -43,7 +43,7 @@ Kwa huduma halisi: nakala ya kila siku iliyosimbwa kwenye eneo tofauti, kumbukum
 
 | Siri | Athari |
 |---|---|
-| `APP_SECRET` | Hufungua siri za hatua ya pili za admin na PIN za safari hai. Subiri safari ziishe, badili, kisha sajili upya hatua ya pili za wasimamizi. Watumiaji wote wataingia upya |
+| `APP_SECRET` | Hufungua siri za hatua ya pili za admin na PIN za safari hai. Subiri safari ziishe, badili, kisha sajili upya hatua ya pili za wasimamizi. Watu walioingia hawatolewi: kuwatoa wote, futa safu za `sessions` |
 | Nywila ya database | Badili kwenye PostgreSQL na `DATABASE_URL` pamoja |
 | Siri za watoa huduma | Weka mpya, hakikisha inafanya kazi, kisha futa ya zamani kwa mtoa huduma |
 
