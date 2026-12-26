@@ -72,7 +72,7 @@ Badili mara moja siri ikivuja au mtu mwenye ufikiaji akiondoka.
 
 ## Demo ya mtandaoni (Railway)
 
-Demo iko kwenye mradi wa Railway unaoitwa `panda-rukwa-demo`, wenye huduma mbili: `panda` (seva) na `Postgres`. Inajengwa kwa `npm run build:demo`, inawashwa kwa `npm run start:hosted-demo`, na afya yake inakaguliwa kwenye `/healthz`. Kila push kwenye tawi lake inaisasisha. Ni ya kuonyesha tu: data ni za mfano na `APP_MODE=demo`. Render haikutumika kwa sababu anwani za `onrender.com` hazikufunguka kwenye mtandao wa mmiliki (Desemba 2026).
+Demo iko kwenye mradi wa Railway unaoitwa `panda-rukwa-demo`, wenye huduma mbili: `panda` (seva) na `Postgres`. Inajengwa kwa `npm run build:demo`, inawashwa kwa `npm run start:hosted-demo`, na afya yake inakaguliwa kwenye `/healthz`. Railway bado haina ruhusa ya GitHub, kwa hiyo huduma `panda` hutumia image `node:22-bookworm`, na amri yake ya kuwasha huchukua tawi `panda-rukwa-v1`, huijenga, kisha huiwasha. Push haiisasishi yenyewe: *Redeploy* kwenye Railway ndiyo huchukua kodi mpya. Ni ya kuonyesha tu: data ni za mfano na `APP_MODE=demo`. Render haikutumika kwa sababu anwani za `onrender.com` hazikufunguka kwenye mtandao wa mmiliki (Desemba 2026).
 
 - **Mipangilio ya seva:** `APP_MODE=demo`, `APP_SECRET` (herufi 32 au zaidi, za nasibu), `DEMO_PASSWORD`, `DATABASE_URL`, `HOST=0.0.0.0`, `TRUST_PROXY=true`, `WEB_DIST=dist/web`, pamoja na vikomo vilivyolegezwa vilivyo kwenye `.env.example`. `PORT` ni 8080.
 - **Nenosiri:** `DEMO_PASSWORD` linalinda kila ukurasa na API, kwa sababu kitufe cha demo kinamruhusu yeyote kuingia kama mmiliki. Demo iliyo nyuma ya proxy haiwaki bila nenosiri la herufi 8 au zaidi. Ukilibadilisha, kila aliyekuwa ndani ataulizwa upya.
