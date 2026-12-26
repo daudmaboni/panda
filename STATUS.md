@@ -17,9 +17,11 @@ Yaliendeshwa kwenye Linux, Node 22, PostgreSQL 16 na Chromium.
 | `npm run db:backup-check` | Nakala imerejeshwa na leja, malipo, safari na kumbukumbu vinalingana |
 | Production bila siri, au na siri bila adapter | Seva inakataa kuanza |
 
+Majaribio yote pia yalipita kwenye GitHub Actions, kwa PostgreSQL ya Docker.
+
 Jaribio la skrini za admin lilishindwa mara moja bila sababu kurekodiwa. Baada ya hapo lilipita mara 20 mfululizo. Likijirudia, chunguza `test-results/`.
 
-Haijajaribiwa: Docker image na Docker Compose (Docker haikuwepo), Safari/iOS, simu halisi, mzigo wa watumiaji wengi.
+Haijajaribiwa: Docker image na `db:up` kupitia Docker Compose (Docker haikuwepo), Safari/iOS, simu halisi, mzigo wa watumiaji wengi.
 
 | Kigezo cha mahitaji | Kinathibitishwa na |
 |---|---|
