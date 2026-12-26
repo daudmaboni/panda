@@ -28,6 +28,7 @@
     "test": "npm run test:unit && npm run test:integration",
     "build": "node scripts/build.mjs",
     "build:demo": "node scripts/build.mjs --demo",
+    "start:hosted-demo": "tsx scripts/migrate.ts && tsx scripts/seed.ts && node --enable-source-maps dist/api/server.mjs",
     "start": "node dist/api/server.mjs"
   },
   "devDependencies": {

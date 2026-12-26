@@ -7,6 +7,7 @@ import { createFakeProviders, createLiveProviders, type FakeProviders, type Prov
 import { financeCsv } from './admin/finance';
 import type { AppContext } from './core/app-context';
 import type { Config } from './core/config';
+import { mountDemoGate } from './core/demo-gate';
 import { createPool, one, transaction } from './core/db';
 import { AppError } from './core/errors';
 import { APP_HEADER, cookieName, errorHandler, findSession, mount, readCookie, requestId } from './core/http';
@@ -53,6 +54,7 @@ export async function createPlatform(config: Config, env: NodeJS.ProcessEnv, opt
   web.post('/v1/webhooks/payments', express.text({ type: '*/*', limit: '32kb' }), async (req, res) => {
     res.json(await handlePaymentWebhook(context, typeof req.body === 'string' ? req.body : '', req.header('x-signature')));
   });
+  mountDemoGate(web, config);
   web.use(express.json({ limit: '100kb' }));
 
   web.get('/healthz', async (_req, res) => {

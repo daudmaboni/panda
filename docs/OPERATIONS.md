@@ -69,3 +69,12 @@ Badili mara moja siri ikivuja au mtu mwenye ufikiaji akiondoka.
 1. Fungua toleo la awali la image. Migrations huongeza tu, kwa hiyo toleo moja la nyuma linafanya kazi na database mpya. Jaribu hilo staging kabla ya kila toleo.
 2. Data ikiharibika, zuia maombi mapya kwa kufunga eneo kwenye *Bei na mipaka*, acha safari hai ziishe, kisha rejesha nakala.
 3. Bei mbaya: pendekeza toleo jipya lenye viwango vya awali. Safari zilizokubaliwa hazibadiliki.
+
+## Demo ya mtandaoni (Render)
+
+`render.yaml` inaweka demo kwenye mpango wa bure wa Render, pamoja na database yake. Ni ya kuonyesha tu: data ni za mfano na `APP_MODE=demo`.
+
+- **Nenosiri:** `DEMO_PASSWORD` linalinda kila ukurasa na API, kwa sababu kitufe cha demo kinamruhusu yeyote kuingia kama mmiliki. Demo iliyo nyuma ya proxy haiwaki bila nenosiri la herufi 8 au zaidi. Ukilibadilisha, kila aliyekuwa ndani ataulizwa upya.
+- **Kuwasha:** `npm run start:hosted-demo` huandaa jedwali, huweka data ya mfano, kisha huwasha seva. Kuirudia hakuharibu data.
+- **Mipaka ya mpango wa bure:** seva hulala baada ya dakika 15 bila matumizi, na database huisha baada ya siku 30.
+- **Database nyingine:** badilisha `DATABASE_URL` pekee. Inahitaji PostgreSQL 16 au zaidi yenye `postgis` na `btree_gist`.

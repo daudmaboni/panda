@@ -8,6 +8,8 @@ export interface Config {
   secret: string;
   brand: { name: string; shortName: string };
   webDist: string | null;
+  /** One password in front of a demo that is reachable from outside this machine. */
+  demoPassword: string | null;
   allowedOrigins: string[];
   trustProxy: boolean;
   otpTtlS: number;
@@ -46,6 +48,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     secret,
     brand: { name: env.BRAND_NAME || brand.name, shortName: env.BRAND_SHORT_NAME || brand.shortName },
     webDist: env.WEB_DIST || null,
+    demoPassword: mode === 'demo' ? env.DEMO_PASSWORD || null : null,
     allowedOrigins: (env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
     trustProxy: env.TRUST_PROXY === 'true',
     otpTtlS: num('OTP_TTL_SECONDS', 300, 30),
@@ -65,6 +68,8 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     incidentEscalateS: num('INCIDENT_ESCALATE_SECONDS', 120, 1),
     positionRetentionDays: num('POSITION_RETENTION_DAYS', 90, 1),
   };
+  // Anyone who reaches a demo can sign in as the owner, so a public address needs the password.
+  if (mode === 'demo' && env.TRUST_PROXY === 'true' && (env.DEMO_PASSWORD ?? '').length < 8) problems.push('DEMO_PASSWORD must have at least 8 characters when the demo runs behind a proxy');
   if (problems.length) throw new ConfigError(`Configuration error:\n- ${problems.join('\n- ')}`);
   return config;
 }

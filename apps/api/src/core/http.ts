@@ -109,7 +109,7 @@ export function mount(router: Router, app: AppContext, handlers: Handlers) {
         params: ep.params.parse(req.params), query: ep.query.parse(req.query), body: ep.body.parse(req.body ?? {}),
         after: (fn) => { after.push(fn); },
         setSessionCookie: (token, a) => {
-          const flags = `; Path=/; HttpOnly; SameSite=Strict${app.config.mode === 'production' ? '; Secure' : ''}`;
+          const flags = `; Path=/; HttpOnly; SameSite=Strict${app.config.mode === 'production' || req.secure ? '; Secure' : ''}`;
           const age = token ? app.config.sessionDays * 86_400 : 0;
           res.append('Set-Cookie', `${cookieName(a)}=${token ?? ''}; Max-Age=${age}${flags}`);
         },
