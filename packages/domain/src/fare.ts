@@ -1,5 +1,6 @@
 export const VEHICLE_CLASSES = ['BODA', 'BAJAJI'] as const;
 export type VehicleClass = (typeof VEHICLE_CLASSES)[number];
+export const VEHICLE_LABEL_SW: Record<VehicleClass, string> = { BODA: 'Bodaboda', BAJAJI: 'Bajaji' };
 
 /** Passenger capacity is a safety/regulatory property of the class, not a price setting. */
 export const CLASS_CAPACITY: Record<VehicleClass, number> = { BODA: 1, BAJAJI: 3 };

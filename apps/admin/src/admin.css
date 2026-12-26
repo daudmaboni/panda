@@ -1,0 +1,20 @@
+.desk { flex: 1; display: grid; grid-template-columns: 216px minmax(0, 1fr); min-height: 0 }
+.side { background: #fff; border-right: 1px solid var(--line); padding: 14px 10px; display: grid; gap: 2px; align-content: start }
+.side a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; min-height: 44px; border-radius: 11px; text-decoration: none; color: var(--grey); font-weight: 600; white-space: nowrap }
+.side a:hover { background: var(--wash) } .side a[aria-current] { background: var(--soft); color: var(--primary) }
+.side .badge { margin-left: auto }
+.desk-main { padding: clamp(16px, 2.4vw, 32px); display: grid; gap: 18px; align-content: start; min-width: 0 }
+.desk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px }
+.desk-head input, .desk-head select { width: auto; min-width: 0 }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center } .filters .btn { width: auto }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 16px; align-items: start }
+.table { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 16px }
+table { border-collapse: collapse; width: 100%; font-size: .93rem } th, td { text-align: left; padding: 11px 14px; border-top: 1px solid var(--line); vertical-align: top } thead th { border-top: 0; color: var(--grey); font-size: .82rem; font-weight: 650; white-space: nowrap } td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
+.row-link { font-weight: 700; color: var(--primary); text-decoration: none; min-height: 32px; display: inline-flex; align-items: center }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid } .timeline li { display: grid; grid-template-columns: 74px 14px 1fr; gap: 10px; padding-bottom: 14px; position: relative } .timeline time { font-variant-numeric: tabular-nums; color: var(--grey); font-size: .88rem } .timeline i { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--primary); background: #fff; margin-top: 4px; z-index: 1 } .timeline li:not(:last-child)::before { content: ""; position: absolute; left: 89px; top: 12px; bottom: -6px; border-left: 2px solid var(--line) } .timeline li.bad i { border-color: var(--bad) } .timeline p { font-size: .9rem; color: var(--grey) }
+.small-btns { display: flex; flex-wrap: wrap; gap: 8px } .small-btns .btn, .btn.fit { width: auto; min-height: 44px; padding: 8px 14px }
+.ride-map .map { position: relative; height: 300px; border-radius: 16px }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px }
+pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .82rem }
+@media (max-width: 850px) { .desk { display: flex; flex-direction: column } .side { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 8px 10px; position: sticky; top: 0; z-index: 4 } .side a { padding: 8px 12px } .timeline li { grid-template-columns: 58px 14px 1fr } .timeline li:not(:last-child)::before { left: 73px } .desk-head > * { max-width: 100% } }
+.plain-row { width: 100%; text-align: left; border-radius: 12px } .grow { flex: 1; min-width: 0 } .end { justify-content: flex-end } .right { text-align: right } .urgent { border-color: var(--bad); border-width: 2px } .three { grid-template-columns: repeat(3, minmax(0, 1fr)) }

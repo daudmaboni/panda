@@ -1,5 +1,6 @@
 import { DOCUMENT_TYPES, RIDE_STATES, VEHICLE_CLASSES, normalizePhone } from '@ride/domain';
 import { z } from 'zod';
+import { CASE_CATEGORIES, DRIVER_CANCEL_REASONS, RIDER_CANCEL_REASONS } from './labels';
 
 export const uuid = z.uuid();
 export const iso = z.string();
@@ -105,12 +106,6 @@ export const cursorQuery = z.object({ cursor: z.string().max(200).optional(), li
 export const rideList = z.object({ items: z.array(rideSummary), nextCursor: z.string().nullable() });
 
 const versioned = z.object({ expectedVersion: z.int().optional() });
-export const RIDER_CANCEL_REASONS = ['CHANGED_MIND', 'WAIT_TOO_LONG', 'WRONG_PLACE', 'PLATE_MISMATCH', 'OTHER'] as const;
-export const DRIVER_CANCEL_REASONS = ['RIDER_ABSENT', 'VEHICLE_FAULT', 'UNSAFE', 'TOO_MANY_PASSENGERS', 'OTHER'] as const;
-export const CANCEL_REASON_SW: Record<string, string> = {
-  CHANGED_MIND: 'Nimebadili mawazo', WAIT_TOO_LONG: 'Nimesubiri sana', WRONG_PLACE: 'Nilikosea mahali', PLATE_MISMATCH: 'Namba ya chombo ni tofauti',
-  RIDER_ABSENT: 'Abiria hayupo', VEHICLE_FAULT: 'Chombo kimeharibika', UNSAFE: 'Si salama', TOO_MANY_PASSENGERS: 'Abiria wamezidi', OTHER: 'Sababu nyingine',
-};
 export const cancelBody = versioned.extend({ reason: z.enum([...new Set([...RIDER_CANCEL_REASONS, ...DRIVER_CANCEL_REASONS])]) });
 export const arriveBody = versioned;
 export const startBody = versioned.extend({ pin: z.string().regex(/^\d{4}$/, 'PIN ina tarakimu nne.') });
@@ -132,11 +127,6 @@ export const receiptSchema = z.object({
 });
 export type Receipt = z.infer<typeof receiptSchema>;
 
-export const CASE_CATEGORIES = ['EMERGENCY', 'PLATE_MISMATCH', 'SAFETY', 'LOST_ITEM', 'FARE', 'PAYMENT', 'PRIVACY', 'OTHER'] as const;
-export const CASE_LABEL_SW: Record<string, string> = {
-  EMERGENCY: 'Dharura', PLATE_MISMATCH: 'Namba ya chombo tofauti', SAFETY: 'Usalama', LOST_ITEM: 'Mali iliyopotea', FARE: 'Bei ya safari',
-  PAYMENT: 'Malipo', PRIVACY: 'Taarifa zangu binafsi', OPERATIONS: 'Uendeshaji', OTHER: 'Jambo jingine',
-};
 export const caseBody = z.object({ rideId: uuid.optional(), category: z.enum(CASE_CATEGORIES), description: z.string().trim().max(1000).default('') });
 export const caseView = z.object({
   id: uuid, rideId: uuid.nullable(), category: z.string(), status: z.enum(['OPEN', 'ACKNOWLEDGED', 'CLOSED']), description: z.string(),

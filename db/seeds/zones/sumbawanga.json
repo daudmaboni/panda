@@ -4,6 +4,10 @@
  "city": "Sumbawanga",
  "source": "Ramani ya kubuni kwa demo. Alama, barabara na mipaka vinahitaji kupimwa.",
  "capsSource": "Gazeti la Serikali 17 Aprili 2026, sehemu D. Lithibitishwe na LATRA kabla ya kutoza.",
+ "dispatch": {
+  "offerTtlS": 30,
+  "searchTtlS": 90
+ },
  "origin": {
   "lat": -7.966,
   "lng": 31.617

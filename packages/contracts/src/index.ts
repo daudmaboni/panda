@@ -1,3 +1,4 @@
+export * from './labels';
 export * from './schemas';
 export * from './admin';
 export * from './endpoints';

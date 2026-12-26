@@ -111,7 +111,8 @@ async function admin(sql: string) {
 }
 export const databaseUrlFor = (name: string) => ADMIN_URL.replace(/\/[^/]*$/, `/${name}`);
 
-export async function createWorld(env: Record<string, string> = {}): Promise<World> {
+/** `live` runs the background worker as in real use. Without it, tests move the clockwork themselves. */
+export async function createWorld(env: Record<string, string> = {}, live = false): Promise<World> {
   const name = `ride_test_${randomUUID().slice(0, 8)}`;
   await admin(`CREATE DATABASE ${name}`);
   const url = databaseUrlFor(name);
@@ -121,8 +122,8 @@ export async function createWorld(env: Record<string, string> = {}): Promise<Wor
   const config = loadConfig({
     APP_MODE: 'demo', APP_SECRET: process.env.APP_SECRET, DATABASE_URL: url, OTP_RESEND_SECONDS: '0', OTP_MAX_PER_HOUR: '1000', AUTH_REQUESTS_PER_MINUTE: '1000', REQUESTS_PER_MINUTE: '100000', GPS_MAX_SPEED_KMH: '1000000', ...env,
   });
-  const platform = await createPlatform(config, {}, { worker: false, quiet: true });
-  platform.context.wake = () => {};
+  const platform = await createPlatform(config, {}, { worker: live, quiet: true });
+  if (!live) platform.context.wake = () => {};
   const port = await platform.listen(0);
   return new World(platform, `http://127.0.0.1:${port}`, name);
 }

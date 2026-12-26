@@ -18,7 +18,7 @@ const TOKEN_SECONDS = 600;
 /** Controls for the people testing the demo. Loaded only when APP_MODE=demo. */
 export function mountDemo(router: Router, app: AppContext, fakes: FakeProviders) {
   router.get('/v1/demo/accounts', (_req, res) => {
-    res.json({ items: DEMO_ACCOUNTS.map(({ phone, name, app: a, note }) => ({ phone, name, app: a, note })) });
+    res.json({ items: DEMO_ACCOUNTS.map(({ id, phone, name, app: a, note, near }) => ({ id, phone, name, app: a, note, near })) });
   });
 
   router.get('/v1/demo/codes', async (req, res) => {

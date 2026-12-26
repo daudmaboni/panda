@@ -20,6 +20,8 @@ export interface ZoneFile {
   slug: string; name: string; city: string; source: string; capsSource: string; origin: { lat: number; lng: number };
   boundaryKm: [number, number][]; places: { node: string; name: string; aliases: string[]; pickupHint: string | null }[];
   nodesKm: Record<string, [number, number]>; edges: [string, string][]; fareCaps: Record<string, unknown>; fareRules: Record<string, Rates>;
+  /** Dispatch settings that differ from the database defaults. Only used when the zone is first created. */
+  dispatch?: { offerTtlS: number; searchTtlS: number };
 }
 export const readZone = (path: string | URL) => JSON.parse(readFileSync(path, 'utf8')) as ZoneFile;
 
@@ -31,8 +33,8 @@ export async function importZone(db: Db, z: ZoneFile) {
   const nodes = Object.fromEntries(Object.entries(z.nodesKm).map(([k, v]) => [k, toLngLat(v)]));
   const ring = [...z.boundaryKm, z.boundaryKm[0]!].map(toLngLat).map((p) => p.join(' ')).join(', ');
   const zone = (await db.query(`
-    INSERT INTO zones (slug, name, city, boundary) VALUES ($1, $2, $3, ST_GeogFromText($4))
-    ON CONFLICT (slug) DO UPDATE SET name = excluded.name, city = excluded.city, boundary = excluded.boundary RETURNING id`, [z.slug, z.name, z.city, `SRID=4326;POLYGON((${ring}))`])).rows[0]!;
+    INSERT INTO zones (slug, name, city, boundary, offer_ttl_s, search_ttl_s) VALUES ($1, $2, $3, ST_GeogFromText($4), $5, $6)
+    ON CONFLICT (slug) DO UPDATE SET name = excluded.name, city = excluded.city, boundary = excluded.boundary RETURNING id`, [z.slug, z.name, z.city, `SRID=4326;POLYGON((${ring}))`, z.dispatch?.offerTtlS ?? 15, z.dispatch?.searchTtlS ?? 60])).rows[0]!;
   await db.query('INSERT INTO road_networks VALUES ($1, $2, $3) ON CONFLICT (zone_id) DO UPDATE SET graph = excluded.graph, source = excluded.source', [zone.id, JSON.stringify({ nodes, edges: z.edges }), z.source]);
   for (const p of z.places) {
     const at = nodes[p.node];
