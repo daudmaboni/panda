@@ -63,7 +63,7 @@ export function Booking({ places, map, zones, zone, onZone, onRide }: Props) {
               <div className="track" aria-hidden="true"><i className="dot" /><i className="dot to" /></div>
               <div>
                 {(['from', 'to'] as const).map((w) => (
-                  <button key={w} type="button" className={`stop${draft[w] ? '' : ' empty'}`} onClick={() => setChoosing(w)}><small>{w === 'from' ? 'Ninatoka' : 'Ninaenda'}</small><b>{draft[w]?.label ?? (w === 'from' ? 'Chagua mahali ulipo' : 'Chagua unakoenda')}</b></button>
+                  <button key={w} type="button" className={`stop${draft[w] ? '' : ' unset'}`} onClick={() => setChoosing(w)}><small>{w === 'from' ? 'Ninatoka' : 'Ninaenda'}</small><b>{draft[w]?.label ?? (w === 'from' ? 'Chagua mahali ulipo' : 'Chagua unakoenda')}</b></button>
                 ))}
               </div>
               <IconButton name="swap" label="Geuza unakotoka na unakoenda" disabled={!from && !to} onClick={() => patch({ from: to, to: from })} />

@@ -12,9 +12,10 @@ function tool(name: string) {
   }
   return name;
 }
-function run(name: string, args: string[]) {
-  const r = spawnSync(tool(name), args, { encoding: 'utf8' });
+function run(name: string, args: string[], input?: string) {
+  const r = spawnSync(tool(name), args, { encoding: 'utf8', input, maxBuffer: 2 ** 30 });
   if (r.error || r.status !== 0) throw new Error(`${name} failed: ${r.error?.message ?? r.stderr}`);
+  return r.stdout;
 }
 async function query<T>(url: string, fn: (c: pg.Client) => Promise<T>) {
   const c = new pg.Client({ connectionString: url });
@@ -40,7 +41,9 @@ export async function backupCheck(url: string, dir = 'backups') {
   adminUrl.pathname = '/postgres';
   await query(adminUrl.href, (c) => c.query(`CREATE DATABASE ${name}`));
   try {
-    run('pg_restore', ['--no-owner', '--exit-on-error', `--dbname=${target.href}`, file]);
+    // Tools newer than the server write one setting that an older server does not know. It is the only line left out.
+    const sql = run('pg_restore', ['--no-owner', '--file=-', file]).replace(/^SET transaction_timeout = 0;$/m, '');
+    run('psql', ['--quiet', '--no-psqlrc', '--set=ON_ERROR_STOP=1', `--dbname=${target.href}`], sql);
     const after = await fingerprint(target.href);
     return { file, before, after, matches: JSON.stringify(before) === JSON.stringify(after) };
   } finally {

@@ -94,7 +94,7 @@ input[type=checkbox] { width: 22px; min-height: 22px; height: 22px; accent-color
 .route-box .stop + .stop { border-top: 1px solid #dfdfe9; border-radius: 0 0 6px 6px }
 .route-box .stop small { display: block }
 .route-box .stop b { display: block; font-weight: 650; overflow-wrap: anywhere }
-.route-box .stop.empty b { color: var(--primary) }
+.route-box .stop.unset b { color: var(--primary) }
 .dot { width: 14px; height: 14px; border: 4px solid var(--primary); border-radius: 50%; display: block; flex: none; background: #fff }
 .dot.to { border-color: var(--ink); border-radius: 4px }
 .stepper { display: flex; align-items: center; gap: 10px; font-weight: 700 }
@@ -178,7 +178,6 @@ dialog::backdrop { background: #12153473; animation: fade .2s }
 @media (max-width: 380px) { .vehicle { gap: 9px; padding: 9px 10px } .vehicle-art { width: 50px } .brand { font-size: 1.15rem } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important } }
 
-.stop.empty { text-align: left; padding-block: 9px }
 .big { white-space: nowrap }
 @media (max-width: 420px) { .top { padding-inline: 12px; gap: 6px } .top-right { gap: 0 } .brand { font-size: min(1.3rem, 5.6vw) } .brand small { font-size: .8rem } }
 .vehicle { flex-wrap: wrap } .vehicle > span:not(.price) { flex: 1 1 8rem; min-width: 0 } .vehicle .price { margin-left: auto; white-space: nowrap }

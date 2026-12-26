@@ -36,6 +36,7 @@ Kwa huduma halisi: nakala ya kila siku iliyosimbwa kwenye eneo tofauti, kumbukum
 
 1. Zima seva.
 2. `createdb ride_new && pg_restore --no-owner --exit-on-error -d ride_new faili.dump`
+   Zana za PostgreSQL ziwe toleo lilelile la seva.
 3. Elekeza `DATABASE_URL` kwenye `ride_new`, washa seva, hakikisha Mizania inalingana.
 4. Usifute database ya zamani hadi mmiliki athibitishe.
 
