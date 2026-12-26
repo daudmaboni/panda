@@ -23,6 +23,9 @@ const hasPostgis = (d) => {
 const bin = candidates.find((d) => existsSync(join(d, 'initdb')) && hasPostgis(d));
 if (!bin) { console.error('Docker is not running and no local PostgreSQL with PostGIS was found. Start Docker Desktop, or install PostgreSQL 16+ with PostGIS.'); process.exit(1); }
 
+// On macOS the server refuses to start without a valid locale ("postmaster became multithreaded during startup").
+if (process.platform === 'darwin') process.env.LC_ALL ||= 'en_US.UTF-8';
+
 const data = join(root, '.data/pg');
 const asRoot = process.getuid?.() === 0;
 const run = (cmd, args) => (asRoot ? spawnSync('runuser', ['-u', 'postgres', '--', join(bin, cmd), ...args], { stdio: 'inherit' }) : spawnSync(join(bin, cmd), args, { stdio: 'inherit' })).status;
