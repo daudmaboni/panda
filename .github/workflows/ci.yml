@@ -1,0 +1,29 @@
+name: CI
+on:
+  push: { branches: [main, "panda-**"] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env: { POSTGRES_USER: ride, POSTGRES_PASSWORD: ride, POSTGRES_DB: ride }
+        ports: ["5433:5432"]
+        options: --health-cmd "pg_isready -U ride -h 127.0.0.1" --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run test:unit
+      - run: npm run test:integration
+      - run: npm run build
+      - run: npm run openapi && git diff --exit-code docs/openapi.json
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright, path: test-results }

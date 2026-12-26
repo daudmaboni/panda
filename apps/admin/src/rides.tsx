@@ -4,7 +4,7 @@ import { CANCEL_REASON_SW, CASE_LABEL_SW, LEDGER_ACCOUNT_SW } from '@ride/contra
 import { STATE_LABEL_SW, VEHICLE_LABEL_SW, formatDateTime, formatKm, formatMinutes, formatTzs, type RideState } from '@ride/domain';
 import { Badge, Button, Empty, ErrorText, IconButton, Loaded, MapView, Notice, Rows, Stops, go, useAction, useApi, useResource } from '@ride/ui';
 import type { Desk } from './app';
-import { REVIEW_REASON_SW, ReasonSheet, STATE_OPTIONS, StateBadge, useDesk, type Ask } from './shared';
+import { REVIEW_REASON_SW, ReasonSheet, STATE_OPTIONS, StateBadge, useDesk, type Ask, Table } from './shared';
 
 const GPS = { FRESH: ['good', 'GPS hai'], STALE: ['bad', 'GPS imechelewa'], NONE: ['bad', 'Hakuna GPS'] } as const;
 const PAY: Record<string, string> = { PENDING: 'Inasubiri', PAID: 'Imelipwa', DISPUTED: 'Inachunguzwa' };
@@ -38,11 +38,11 @@ function RideList({ desk }: { desk: Desk }) {
         <label className="check"><input type="checkbox" checked={f.review} onChange={(e) => setF({ ...f, review: e.target.checked })} />Zinazokaguliwa</label>
       </div></div>
       <Loaded of={list} lines={6}>{(d) => (d.items.length ? (
-        <div className="table"><table><thead><tr><th>Safari</th><th>Hali</th><th>Njia</th><th>Dereva</th><th className="n">Nauli</th><th>Malipo</th></tr></thead><tbody>
+        <Table label="Orodha ya safari"><thead><tr><th>Safari</th><th>Hali</th><th>Njia</th><th>Dereva</th><th className="n">Nauli</th><th>Malipo</th></tr></thead><tbody>
           {[...d.items, ...(more?.items ?? [])].map((r) => (
             <tr key={r.id}><td><a className="row-link" href={`#/safari/${r.id}`}>{r.code}</a><br /><small>{formatDateTime(r.requestedAt)}</small></td><td><StateBadge state={r.state} />{r.gps && r.gps !== 'FRESH' && <><br /><Badge tone={GPS[r.gps][0]}>{GPS[r.gps][1]}</Badge></>}</td><td>{r.fromLabel} – {r.toLabel}<br /><small>{VEHICLE_LABEL_SW[r.vehicleClass]}</small></td><td>{r.driverName ?? 'Hajapatikana'}<br /><small>{r.plate}</small></td><td className="n">{r.fareStatus === 'REVIEW' ? 'Inahakikiwa' : r.fareTzs === null ? '' : formatTzs(r.fareTzs)}</td><td>{r.paymentStatus ? PAY[r.paymentStatus] : ''}</td></tr>
           ))}
-        </tbody></table></div>
+        </tbody></Table>
       ) : <Empty title={f.q ? `Hakuna safari inayolingana na “${f.q}”` : 'Hakuna safari hapa'}>{filtered ? <Button className="fit" kind="secondary" onClick={clear}>Ondoa vichujio vyote</Button> : <p>Safari ya kwanza ikiombwa itaonekana hapa yenyewe.</p>}</Empty>)}</Loaded>
       {cursor && <Button className="fit" kind="secondary" busy={next.busy} onClick={() => void next.run()}>Onyesha zaidi</Button>}<ErrorText error={next.error} />
     </>
@@ -109,7 +109,7 @@ function RideDetail({ desk, id }: { desk: Desk; id: string }) {
                 ['Makadirio', `${formatTzs(r.estimatedFareTzs)}, kanuni toleo ${r.ruleVersion}`], ['Nauli ya mwisho', r.finalFareTzs === null ? (r.fareStatus === 'REVIEW' ? 'Inahakikiwa' : 'Bado') : formatTzs(r.finalFareTzs)], [`Kamisheni ${r.commissionBps / 100}%`, r.commissionTzs === null ? 'Bado' : formatTzs(r.commissionTzs)],
                 r.payment && ['Malipo', `${r.payment.method === 'CASH' ? 'Taslimu' : 'Simu'} · ${PAY[r.payment.status]}`], r.reviewReason && ['Inakaguliwa kwa', REVIEW_REASON_SW[r.reviewReason] ?? r.reviewReason], r.state === 'COMPLETED' && ['Taarifa kwa LATRA', r.reportedToRegulator ? 'Imetumwa kwenye mfano' : 'Bado haijatumwa'],
               ]} />
-                {r.ledger.length > 0 && <details><summary>Leja</summary><div className="table"><table><thead><tr><th>Akaunti</th><th className="n">Debiti</th><th className="n">Krediti</th></tr></thead><tbody>{r.ledger.map((l, i) => <tr key={i}><td>{LEDGER_ACCOUNT_SW[l.account] ?? l.account}<br /><small>{LEDGER_KIND[l.kind] ?? l.kind}</small></td><td className="n">{l.debit ? formatTzs(l.debit) : ''}</td><td className="n">{l.credit ? formatTzs(l.credit) : ''}</td></tr>)}</tbody></table></div></details>}
+                {r.ledger.length > 0 && <details><summary>Leja</summary><Table label="Leja ya safari"><thead><tr><th>Akaunti</th><th className="n">Debiti</th><th className="n">Krediti</th></tr></thead><tbody>{r.ledger.map((l, i) => <tr key={i}><td>{LEDGER_ACCOUNT_SW[l.account] ?? l.account}<br /><small>{LEDGER_KIND[l.kind] ?? l.kind}</small></td><td className="n">{l.debit ? formatTzs(l.debit) : ''}</td><td className="n">{l.credit ? formatTzs(l.credit) : ''}</td></tr>)}</tbody></Table></details>}
               </section>
               <section className="card"><details><summary>Maombi kwa madereva ({r.offers.length})</summary><div>{r.offers.map((o, i) => <div className="line" key={i}><div className="apart"><b>{o.driverName}</b><small>{({ PENDING: 'Linasubiri', ACCEPTED: 'Amekubali', DECLINED: 'Amekataa', EXPIRED: 'Muda uliisha', CLOSED: 'Lilifungwa' } as Record<string, string>)[o.status] ?? o.status}</small></div><small>Raundi {o.round} · {formatKm(o.pickupMetres)} kutoka kwa abiria</small></div>)}</div></details>
                 <details><summary>Nani ameigusa safari hii</summary><div>{r.audit.map((a, i) => <div className="line" key={i}><b>{AUDIT[a.action] ?? a.action}</b><small>{a.actorName} · {formatDateTime(a.at)}{a.reason ? ` · ${a.reason}` : ''}</small></div>)}</div></details></section>

@@ -3,7 +3,7 @@ import type { AdminDriver, AuditRow, Reconciliation } from '@ride/contracts';
 import { ROLE_LABEL_SW, breakEven, formatDateTime, formatTime, formatTzs, tzDay, type Role } from '@ride/domain';
 import { Badge, Button, Empty, Field, Loaded, Notice, Rows, Select, useAction, useApi, useResource, useStored, useToast } from '@ride/ui';
 import type { Desk } from './app';
-import { DayPicker, Problem, useDesk } from './shared';
+import { DayPicker, Problem, useDesk, Table } from './shared';
 
 interface Plan { id: string; driverId: string; driverName: string | null; startsAt: string; endsAt: string }
 export function ShiftsPage({ desk }: { desk: Desk }) {
@@ -55,9 +55,9 @@ export function AuditPage() {
     <>
       <div className="desk-head"><h1>Kumbukumbu za usimamizi</h1><select aria-label="Aina ya kitendo" value={subject} onChange={(e) => { setSubject(e.target.value); setMore(null); }}>{GROUPS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>
       <p className="muted">Kumbukumbu hizi haziwezi kubadilishwa wala kufutwa kupitia mfumo.</p>
-      <Loaded of={list} lines={8}>{(d) => (d.items.length ? <div className="table"><table><thead><tr><th>Muda</th><th>Mtu</th><th>Kitendo</th><th>Sababu</th></tr></thead><tbody>{[...d.items, ...(more?.items ?? [])].map((a) => (
+      <Loaded of={list} lines={8}>{(d) => (d.items.length ? <Table label="Kumbukumbu"><thead><tr><th>Muda</th><th>Mtu</th><th>Kitendo</th><th>Sababu</th></tr></thead><tbody>{[...d.items, ...(more?.items ?? [])].map((a) => (
         <tr key={a.id}><td>{formatDateTime(a.at)}</td><td><b>{a.actorName ?? 'Mfumo'}</b><br /><small>{ROLE_LABEL_SW[a.actorRole as Role] ?? a.actorRole}</small></td><td>{ACTION[a.action] ?? a.action}{a.after || a.before ? <details><summary>Mabadiliko</summary><pre>{JSON.stringify({ kabla: a.before ?? undefined, baada: a.after ?? undefined }, null, 1)}</pre></details> : null}</td><td>{a.reason}</td></tr>
-      ))}</tbody></table></div> : <Empty title="Hakuna kitendo cha aina hii"><Button className="fit" kind="secondary" onClick={() => setSubject('')}>Onyesha vyote</Button></Empty>)}</Loaded>
+      ))}</tbody></Table> : <Empty title="Hakuna kitendo cha aina hii"><Button className="fit" kind="secondary" onClick={() => setSubject('')}>Onyesha vyote</Button></Empty>)}</Loaded>
       {cursor && <Button className="fit" kind="secondary" busy={next.busy} onClick={() => void next.run()}>Onyesha zaidi</Button>}<Problem error={next.error} />
     </>
   );
@@ -74,7 +74,7 @@ export function RegulatorPage() {
         <>
           {d.sandbox && <Notice tone="warn"><b>Huu ni mfano wa ndani.</b> Hakuna taarifa inayotumwa LATRA. Njia halisi itaunganishwa baada ya kupewa nyaraka na ufunguo.</Notice>}
           <div className="tiles"><div><small>Safari zilizokamilika</small><div className="big">{d.completed}</div></div><div><small>Zilizoripotiwa</small><div className="big">{d.reported}</div></div><div><small>Hazijaripotiwa</small><div className="big">{d.missing.length}</div></div></div>
-          {d.missing.length ? <div className="table"><table><thead><tr><th>Safari</th><th className="n">Majaribio</th><th>Sababu</th></tr></thead><tbody>{d.missing.map((m) => <tr key={m.rideId}><td><a className="row-link" href={`#/safari/${m.rideId}`}>{m.code}</a></td><td className="n">{m.attempts}</td><td>{m.lastError ?? 'Iko kwenye foleni'}</td></tr>)}</tbody></table></div> : <p><Badge tone="good">Hesabu inalingana</Badge></p>}
+          {d.missing.length ? <Table label="Safari zisizoripotiwa"><thead><tr><th>Safari</th><th className="n">Majaribio</th><th>Sababu</th></tr></thead><tbody>{d.missing.map((m) => <tr key={m.rideId}><td><a className="row-link" href={`#/safari/${m.rideId}`}>{m.code}</a></td><td className="n">{m.attempts}</td><td>{m.lastError ?? 'Iko kwenye foleni'}</td></tr>)}</tbody></Table> : <p><Badge tone="good">Hesabu inalingana</Badge></p>}
         </>
       )}</Loaded>
     </>

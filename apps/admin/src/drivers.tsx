@@ -80,7 +80,7 @@ function DocumentRow({ doc, reviewer, onDecide }: { doc: Doc; reviewer: boolean;
       <div className="apart"><span><b>{DOCUMENT_LABEL_SW[doc.type]}</b><br /><small>Mwisho {formatDateTime(doc.expiresAt)}</small></span><Badge tone={tone}>{text}</Badge></div>
       {doc.reason && <small>{doc.reason}</small>}
       {reviewer && <div className="small-btns"><Button className="fit" kind="plain" icon="doc" busy={link.busy} onClick={() => void link.run().then((r) => r && setShown(r))}>Fungua hati</Button>{doc.status === 'PENDING' && <><Button className="fit" kind="secondary" why={expired ? 'Hati hii imeisha muda.' : undefined} onClick={() => onDecide('APPROVED')}>Kubali</Button><Button className="fit" kind="danger" onClick={() => onDecide('REJECTED')}>Kataa</Button></>}</div>}
-      {shown && <p className="muted"><Icon name="shield" size={16} /> Hati ya kubuni. Kiungo cha faragha kimetolewa kwa sekunde {shown.expiresInSeconds} na kuangalia kwako kumerekodiwa.</p>}
+      {shown && <p className="muted"><Icon name="shield" size={16} /> <a href={shown.url} target="_blank" rel="noopener noreferrer">Tazama hati</a>. Kiungo kinadumu kwa sekunde {shown.expiresInSeconds}. Umerekodiwa kuwa umeifungua.</p>}
       <ErrorText error={link.error} />
     </div>
   );

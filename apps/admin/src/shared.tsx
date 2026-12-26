@@ -45,3 +45,5 @@ export function Problem({ error }: { error: ApiError | null }) {
   return <><ErrorText error={error} />{(fields.length > 0 || reason) && <p className="muted">{reason ?? [...new Set(fields)].join(' ')}</p>}</>;
 }
 export const ReadOnly = ({ who }: { who: string }) => <Notice><Icon name="shield" size={18} /> Unaweza kuona tu. Mabadiliko hufanywa na {who}.</Notice>;
+/** Wide tables scroll inside their own box, and the box can be reached with the keyboard. */
+export const Table = ({ label, children }: { label: string; children: ReactNode }) => <div className="table" role="region" aria-label={label} tabIndex={0}><table>{children}</table></div>;

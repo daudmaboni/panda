@@ -1,4 +1,5 @@
 import { mkdirSync } from 'node:fs';
+import { AxeBuilder } from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { accept, arrive, expect, online, pick, request, test } from './people';
 
@@ -28,7 +29,11 @@ async function check(page: Page, name: string) {
     }, width));
     await page.screenshot({ path: `${SHOTS}/${name}-${width}.png` });
   }
-  expect(problems, name).toEqual([]);
+  // Colour contrast, labels, roles and headings, at the phone width.
+  await page.setViewportSize({ width: 390, height: 780 });
+  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  problems.push(...axe.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => `${n.html.slice(0, 90)} ${n.any[0]?.message ?? ''}`).join(' | ')}`));
+  expect.soft(problems, name).toEqual([]);
 }
 
 test('rider and driver screens at four widths', async ({ open }) => {
@@ -100,7 +105,9 @@ test('a trip can be ordered with the keyboard alone and with text at double size
   await press('Ninaenda');
   await press('Mazwi');
   await rider.addStyleTag({ content: 'html{font-size:200%!important}' });
-  await expect.poll(() => rider.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  await rider.waitForTimeout(200);
+  // Lists what sticks out, so that a failure says where to look.
+  expect(await rider.evaluate(() => { const w = document.documentElement.clientWidth; return document.documentElement.scrollWidth <= w + 1 ? [] : [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > w + 1 && !e.closest('.map')).map((e) => `${e.tagName}.${e.getAttribute('class')} ${Math.round(e.getBoundingClientRect().right - w)}px`); })).toEqual([]);
   await rider.screenshot({ path: `${SHOTS}/abiria-maandishi-makubwa.png`, fullPage: true });
   await press(/^Endelea ·/);
   await expect(rider.getByRole('dialog')).toBeVisible();

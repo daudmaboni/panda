@@ -24,8 +24,8 @@ svg { flex: none; vertical-align: middle }
 .nums { font-variant-numeric: tabular-nums }
 
 /* Header */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border-bottom: 1px solid var(--line); padding: 8px max(16px, env(safe-area-inset-left)); min-height: var(--head); position: relative; z-index: 5 }
-.top-right { display: flex; align-items: center; gap: 6px }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border-bottom: 1px solid var(--line); padding: 8px max(16px, env(safe-area-inset-left)); min-height: var(--head); flex-wrap: wrap; position: relative; z-index: 5 }
+.top-right { margin-left: auto; display: flex; align-items: center; gap: 6px }
 .brand { display: flex; align-items: center; gap: 8px; font-size: 1.3rem; font-weight: 800; letter-spacing: -.045em; white-space: nowrap }
 .brand b { color: var(--primary); font-weight: 800 }
 .brand small { letter-spacing: 0; font-weight: 600; border-left: 1px solid var(--line); padding-left: 8px }
@@ -177,3 +177,8 @@ dialog::backdrop { background: #12153473; animation: fade .2s }
 }
 @media (max-width: 380px) { .vehicle { gap: 9px; padding: 9px 10px } .vehicle-art { width: 50px } .brand { font-size: 1.15rem } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important } }
+
+.stop.empty { text-align: left; padding-block: 9px }
+.big { white-space: nowrap }
+@media (max-width: 420px) { .top { padding-inline: 12px; gap: 6px } .top-right { gap: 0 } .brand { font-size: min(1.3rem, 5.6vw) } .brand small { font-size: .8rem } }
+.vehicle { flex-wrap: wrap } .vehicle > span:not(.price) { flex: 1 1 8rem; min-width: 0 } .vehicle .price { margin-left: auto; white-space: nowrap }

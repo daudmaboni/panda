@@ -78,7 +78,11 @@ export class World {
   async ride(rider: Client, driver: Client, from: Place, to: Place, until: 'ACCEPTED' | 'ARRIVED' | 'IN_PROGRESS' | 'COMPLETED', opts: { cls?: string; seats?: number; method?: 'CASH' | 'MOBILE' } = {}): Promise<Ride> {
     await this.position(driver, from);
     const ride = await this.request(rider, from, to, opts);
-    const offer = (await this.offers(driver)).find((o) => o.rideId === ride.id)!;
+    const find = async () => (await this.offers(driver)).find((o) => o.rideId === ride.id);
+    // A live worker may still be handing the offer out.
+    let offer = await find();
+    for (let i = 0; !offer && i < 40; i++) { await new Promise((r) => setTimeout(r, 100)); offer = await find(); }
+    if (!offer) throw new Error('the driver got no offer');
     const must = (r: Reply<Ride>) => { if (r.status !== 200) throw new Error(`ride to ${until}: ${JSON.stringify(r.body)}`); return r; };
     let r = must(await driver.post<Ride>(`/offers/${offer.id}/accept`));
     if (until === 'ACCEPTED') return r.body;

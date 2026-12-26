@@ -3,7 +3,7 @@ import type { Metrics } from '@ride/contracts';
 import { VEHICLE_LABEL_SW, formatTzs, tzDay } from '@ride/domain';
 import { Loaded, Notice, Rows, useApi } from '@ride/ui';
 import type { Desk } from './app';
-import { DayPicker, useDesk } from './shared';
+import { DayPicker, useDesk, Table } from './shared';
 
 const time = (s: number | null) => (s === null ? 'Hakuna sampuli' : s < 60 ? `Sekunde ${s}` : `Dakika ${Math.round(s / 60)}`);
 
@@ -26,7 +26,7 @@ export function OverviewPage({ desk }: { desk: Desk }) {
               <Tile label="Yaliyoghairiwa" value={d.cancelled} />
               <Tile label="Bila dereva" value={d.noDriver} />
               <Tile label="Bado yanaendelea" value={d.pending} />
-              <Tile label="Madereva hewani" value={`${d.driversOnline}`} note={`${d.driversFree} hawana safari`} />
+              <Tile label="Madereva hewani" value={`${d.driversOnline}`} note={`${d.driversFree} bila safari sasa`} />
             </div>
             <div className="cols">
               <section className="card"><h2>Ubora wa huduma</h2><Rows items={[
@@ -35,10 +35,10 @@ export function OverviewPage({ desk }: { desk: Desk }) {
               ]} /><p className="muted">Maombi ambayo bado yanasubiri hayamo kwenye kiwango. Muda wa kufika huhesabiwa tangu dereva akubali.</p></section>
               <section className="card"><h2>Fedha za safari za siku hii</h2><Rows items={[['Nauli zote', formatTzs(sum('grossTzs'))], ['Zilizothibitishwa kulipwa', formatTzs(sum('paidTzs'))], ['Sehemu ya madereva', formatTzs(sum('driverTzs'))], ['Kamisheni', formatTzs(sum('commissionTzs'))]]} /></section>
             </div>
-            <div className="table"><table><thead><tr><th>Chombo</th><th className="n">Safari</th><th className="n">Nauli</th><th className="n">Madereva</th><th className="n">Kamisheni</th></tr></thead><tbody>
+            <Table label="Fedha kwa aina ya chombo"><thead><tr><th>Chombo</th><th className="n">Safari</th><th className="n">Nauli</th><th className="n">Madereva</th><th className="n">Kamisheni</th></tr></thead><tbody>
               {d.byClass.map((c) => <tr key={c.vehicleClass}><td><b>{VEHICLE_LABEL_SW[c.vehicleClass]}</b></td><td className="n">{c.trips}</td><td className="n">{formatTzs(c.grossTzs)}</td><td className="n">{formatTzs(c.driverTzs)}</td><td className="n">{formatTzs(c.commissionTzs)}</td></tr>)}
               {!d.byClass.length && <tr><td colSpan={5}>Hakuna safari iliyokamilika siku hii.</td></tr>}
-            </tbody></table></div>
+            </tbody></Table>
           </>
         );
       }}</Loaded>

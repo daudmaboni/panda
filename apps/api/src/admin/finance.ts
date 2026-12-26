@@ -121,7 +121,7 @@ export const financeHandlers = {
       SELECT f.*, z.slug AS zone_slug, p.name AS proposer, d.name AS decider,
              f.id = (SELECT g.id FROM fare_rules g WHERE g.zone_id = f.zone_id AND g.class = f.class AND g.status = 'APPROVED' AND g.valid_from <= now() ORDER BY g.valid_from DESC, g.version DESC LIMIT 1) AS in_force
         FROM fare_rules f JOIN zones z ON z.id = f.zone_id JOIN users p ON p.id = f.proposed_by LEFT JOIN users d ON d.id = f.decided_by
-       ORDER BY (f.status = 'PROPOSED') DESC, z.name, f.class DESC, f.version DESC LIMIT 100`);
+       ORDER BY (f.status = 'PROPOSED') DESC, z.is_active DESC, z.name, f.class DESC, f.version DESC LIMIT 100`);
     return { items: rows.map(ruleView) };
   },
 

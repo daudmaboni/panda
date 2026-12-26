@@ -4,7 +4,7 @@ import { LEDGER_ACCOUNT_SW } from '@ride/contracts/labels';
 import { formatDateTime, formatTzs, tzDay } from '@ride/domain';
 import { Badge, Button, Empty, Field, Loaded, Notice, useApi, useToast } from '@ride/ui';
 import type { Desk } from './app';
-import { DayPicker, REVIEW_REASON_SW, ReadOnly, ReasonSheet, useDesk, type Ask } from './shared';
+import { DayPicker, REVIEW_REASON_SW, ReadOnly, ReasonSheet, useDesk, type Ask, Table } from './shared';
 
 type Attention = FinanceSummary['attention'][number];
 type Form = { kind: 'fare'; of: Attention } | { kind: 'resolve'; of: Attention } | { kind: 'settle'; how: 'COMMISSION_PAID' | 'DRIVER_PAYOUT'; driver: FinanceSummary['drivers'][number] } | { kind: 'refund'; of: Attention } | { kind: 'decide'; approve: boolean; of: FinanceSummary['adjustments'][number] };
@@ -55,7 +55,7 @@ export function FinancePage({ desk }: { desk: Desk }) {
               <div className="line" key={a.id}><div className="apart"><b>{a.code} · {formatTzs(a.amountTzs)}</b><Badge tone={ADJUST[a.status]?.[0]}>{ADJUST[a.status]?.[1] ?? a.status}</Badge></div><small>{a.reason} · {a.requestedBy} · {formatDateTime(a.createdAt)}</small>
                 {a.status === 'PROPOSED' && desk.can('finance.approve') && <div className="small-btns"><Button className="fit" onClick={() => open({ kind: 'decide', approve: true, of: a })}>Idhinisha</Button><Button className="fit" kind="danger" onClick={() => open({ kind: 'decide', approve: false, of: a })}>Kataa</Button></div>}</div>
             )) : <p className="muted">Hakuna marejesho yaliyopendekezwa.</p>}</section>
-            <section className="card"><div className="apart"><h2>Mizania</h2><Badge tone={d.balanced ? 'good' : 'bad'}>{d.balanced ? 'Inalingana' : 'Hailingani'}</Badge></div><div className="table"><table><thead><tr><th>Akaunti</th><th className="n">Debiti</th><th className="n">Krediti</th></tr></thead><tbody>{d.trialBalance.map((t) => <tr key={t.account}><td>{LEDGER_ACCOUNT_SW[t.account] ?? t.account}</td><td className="n">{formatTzs(t.debit)}</td><td className="n">{formatTzs(t.credit)}</td></tr>)}</tbody></table></div><p className="muted">Mizania ni ya leja yote tangu mwanzo. Kamisheni huhesabiwa siku malipo yalipothibitishwa.</p></section>
+            <section className="card"><div className="apart"><h2>Mizania</h2><Badge tone={d.balanced ? 'good' : 'bad'}>{d.balanced ? 'Inalingana' : 'Hailingani'}</Badge></div><Table label="Mizania"><thead><tr><th>Akaunti</th><th className="n">Debiti</th><th className="n">Krediti</th></tr></thead><tbody>{d.trialBalance.map((t) => <tr key={t.account}><td>{LEDGER_ACCOUNT_SW[t.account] ?? t.account}</td><td className="n">{formatTzs(t.debit)}</td><td className="n">{formatTzs(t.credit)}</td></tr>)}</tbody></Table><p className="muted">Mizania ni ya leja yote tangu mwanzo. Kamisheni huhesabiwa siku malipo yalipothibitishwa.</p></section>
           </div>
         </>
       )}</Loaded>
